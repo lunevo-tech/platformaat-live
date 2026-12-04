@@ -44,7 +44,7 @@
       ong_niet_hier: 'De laatste wijziging komt niet uit deze editor. Ongedaan maken kan dan alleen via GitHub.', ong_vraag: 'De laatste opslag ongedaan maken?\n\nJe website gaat terug naar hoe ze daarvoor was.', ong_verlies: 'Je hebt niet-opgeslagen aanpassingen. Die gaan verloren als je de pagina ververst. Doorgaan met ongedaan maken van de laatste opslag?',
       ong_ok: 'Ongedaan gemaakt. Over ongeveer 1 tot 2 minuten staat de vorige versie weer online.', ong_fout: 'Ongedaan maken mislukt ({fout}).', ong_bericht: 'Laatste opslag van de editor ongedaan gemaakt', pagina_open: 'De pagina kon niet worden geopend.', gevonden: 'Geen pagina\'s gevonden in de repo',
       commit_n: '{n} bestand', commit_m: '{n} bestanden', start_titel: 'Startpagina', pagina_kies: 'Kies een pagina', zoek_pagina: 'Zoek een pagina', geen_pagina: 'Geen pagina gevonden.', gr_hoofd: 'Hoofdpagina\'s', gr_diensten: 'Diensten', gr_artikels: 'Artikels', gr_sectoren: 'Sectoren',
-      ov_diensten: 'Overzicht diensten', ov_artikels: 'Overzicht artikels', ov_sectoren: 'Overzicht sectoren', pag_404: 'Foutpagina', meer: 'Meer', uit_hint: 'Bewerken staat uit: je kan door de site klikken.', andere_pagina: 'Andere pagina', vreemd: 'Deze pagina kan je hier niet aanpassen. Kies een andere pagina bovenaan.'
+      ov_diensten: 'Overzicht diensten', ov_artikels: 'Overzicht artikels', ov_sectoren: 'Overzicht sectoren', pag_404: 'Foutpagina', meer: 'Meer', uit_hint: 'Bewerken staat uit: je kan door de site klikken.', andere_pagina: 'Andere pagina', van_elders: 'Deze tekst is al aangepast via de pagina «{naam}». Wat je hier typt geldt alleen hier, tenzij je het vinkje aanzet.', vervangt: 'Let op: op {lijst} had je al iets anders aangepast. Dat wordt vervangen.', niet_daar: 'Niet op {lijst}: daar koos je al iets anders. Zet het vinkje uit en weer aan om dat toch te vervangen.', even_wachten: 'Even wachten: je wijziging wordt gecontroleerd of opgeslagen.', vreemd: 'Deze pagina kan je hier niet aanpassen. Kies een andere pagina bovenaan.'
     },
     fr: {
       titel: 'Modifier {naam}', intro: 'Vous ouvrez la vraie page, vous cliquez sur un texte ou une photo, vous la modifiez et vous le voyez tout de suite.', let_op: 'Attention : après « Enregistrer » et « Mettre en ligne », votre modification est sur votre site. « Annuler le dernier enregistrement » permet de revenir en arrière.',
@@ -71,7 +71,7 @@
       ong_niet_hier: 'La dernière modification ne vient pas de cet éditeur. L\'annulation n\'est alors possible que via GitHub.', ong_vraag: 'Annuler le dernier enregistrement ?\n\nVotre site reviendra à son état précédent.', ong_verlies: 'Vous avez des modifications non enregistrées. Elles seront perdues si vous actualisez la page. Annuler quand même le dernier enregistrement ?',
       ong_ok: 'Annulé. Dans environ 1 à 2 minutes, la version précédente est de nouveau en ligne.', ong_fout: 'Échec de l\'annulation ({fout}).', ong_bericht: 'Dernier enregistrement de l\'éditeur annulé', pagina_open: 'La page n\'a pas pu être ouverte.', gevonden: 'Aucune page trouvée dans le dépôt',
       commit_n: '{n} fichier', commit_m: '{n} fichiers', start_titel: 'Page d\'accueil', pagina_kies: 'Choisissez une page', zoek_pagina: 'Rechercher une page', geen_pagina: 'Aucune page trouvée.', gr_hoofd: 'Pages principales', gr_diensten: 'Services', gr_artikels: 'Articles', gr_sectoren: 'Secteurs',
-      ov_diensten: 'Aperçu des services', ov_artikels: 'Aperçu des articles', ov_sectoren: 'Aperçu des secteurs', pag_404: 'Page d\'erreur', meer: 'Plus', uit_hint: 'La modification est désactivée : vous pouvez naviguer sur le site.', andere_pagina: 'Autre page', vreemd: 'Cette page ne peut pas être modifiée ici. Choisissez une autre page en haut.'
+      ov_diensten: 'Aperçu des services', ov_artikels: 'Aperçu des articles', ov_sectoren: 'Aperçu des secteurs', pag_404: 'Page d\'erreur', meer: 'Plus', uit_hint: 'La modification est désactivée : vous pouvez naviguer sur le site.', andere_pagina: 'Autre page', van_elders: 'Ce texte a déjà été modifié via la page « {naam} ». Ce que vous tapez ici vaut uniquement ici, sauf si vous cochez la case.', vervangt: 'Attention : sur {lijst}, vous aviez déjà fait une autre modification. Elle sera remplacée.', niet_daar: 'Pas sur {lijst} : vous y avez déjà choisi autre chose. Décochez puis recochez la case pour le remplacer quand même.', even_wachten: 'Un instant : votre modification est en cours de vérification ou d\'enregistrement.', vreemd: 'Cette page ne peut pas être modifiée ici. Choisissez une autre page en haut.'
     },
     en: {
       titel: 'Edit {naam}', intro: 'You open the real page, click a text or photo, change it and see the result straight away.', let_op: 'Note: after "Save" and "Put online" your change is on your website. "Undo last save" takes you back.',
@@ -98,7 +98,7 @@
       ong_niet_hier: 'The last change did not come from this editor. Undoing it is then only possible through GitHub.', ong_vraag: 'Undo the last save?\n\nYour website goes back to how it was before.', ong_verlies: 'You have unsaved changes. They are lost if you refresh the page. Undo the last save anyway?',
       ong_ok: 'Undone. In about 1 to 2 minutes the previous version is online again.', ong_fout: 'Undo failed ({fout}).', ong_bericht: 'Last save from the editor undone', pagina_open: 'The page could not be opened.', gevonden: 'No pages found in the repository',
       commit_n: '{n} file', commit_m: '{n} files', start_titel: 'Home page', pagina_kies: 'Choose a page', zoek_pagina: 'Search for a page', geen_pagina: 'No page found.', gr_hoofd: 'Main pages', gr_diensten: 'Services', gr_artikels: 'Articles', gr_sectoren: 'Sectors',
-      ov_diensten: 'Services overview', ov_artikels: 'Articles overview', ov_sectoren: 'Sectors overview', pag_404: 'Error page', meer: 'More', uit_hint: 'Editing is off: you can click through the site.', andere_pagina: 'Other page', vreemd: 'This page cannot be edited here. Choose another page at the top.'
+      ov_diensten: 'Services overview', ov_artikels: 'Articles overview', ov_sectoren: 'Sectors overview', pag_404: 'Error page', meer: 'More', uit_hint: 'Editing is off: you can click through the site.', andere_pagina: 'Other page', van_elders: 'This text was already changed via the page "{naam}". What you type here applies only here, unless you tick the box.', vervangt: 'Note: on {lijst} you had already made a different change. It will be replaced.', niet_daar: 'Not on {lijst}: you already chose something else there. Untick and tick the box again to replace it anyway.', even_wachten: 'One moment: your change is being checked or saved.', vreemd: 'This page cannot be edited here. Choose another page at the top.'
     }
   };
   let taal = 'nl'; try { taal = localStorage.getItem(TAALKEY) || ''; } catch (e) {}
@@ -120,7 +120,7 @@
   let token = null; try { token = localStorage.getItem(TOKKEY); } catch (e) {}
   let paginas = [], bron = {}, afbeeldingen = {};      // paginas: [{pad, naam, verborgen}], bron: pad -> html in de repo (laatst gekende stand), afbeeldingen: pad -> true
   const lijstCache = {};      // pad -> K.lijst(bron[pad])
-  const edits = new Map();      // sleutel (pad|id|k) -> {pad,id,k,orig,nieuw,overal,doelen:[{pad,id,k}]}   (niet-opgeslagen tekstwijzigingen)
+  let edits = new Map(), volgnummer = 0;      // niet-opgeslagen tekstwijzigingen: gid -> {gid,pad,id,k,orig,nieuw,overal,doelen:[{pad,id,k}],uit:Set}; elke plek hoort bij hoogstens één wijziging (zie claim)
   const altEdits = new Map();      // pad|id|alt -> {pad,id,orig,nieuw,bestand}
   const beeldEdits = new Map();      // repo-pad -> {blob,url}
   let perSleutel = new Map();      // alle te tonen niet-opgeslagen teksten: pad|id|k -> nieuwe tekst
@@ -252,10 +252,12 @@
       frame.style.width = a[1]; [].forEach.call(ev.target.parentNode.children, (b) => { b.classList.remove('actief'); b.setAttribute('aria-pressed', 'false'); }); ev.target.classList.add('actief'); ev.target.setAttribute('aria-pressed', 'true');
     } })));
     kopStatus = el('span', { class: 'zm-status', role: 'status', 'aria-live': 'polite' });
+    const m1 = el('div', { class: 'zm-m1' }, [bewerkKnop, el('button', { class: 'zm-teksten', text: t('teksten'), onclick: tekstenLijst }), el('button', { id: 'zm-wat', text: t('wat'), onclick: () => overzicht(null) })]);
+    const r1 = el('div', { class: 'zm-r1' }, [el('strong', { text: NAAM }), paginaKnop, m1, opslaanKnop, meerKnop]);
+    const mq = window.matchMedia('(max-width: 900px)'), volgorde = () => { r1.insertBefore(m1, mq.matches ? null : opslaanKnop); };      // de toetsvolgorde volgt wat je ziet
+    mq.addEventListener('change', volgorde); volgorde();
     kop = el('header', { class: 'zm-bar' }, [
-      el('div', { class: 'zm-r1' }, [el('strong', { text: NAAM }), paginaKnop,
-        el('div', { class: 'zm-m1' }, [bewerkKnop, el('button', { class: 'zm-teksten', text: t('teksten'), onclick: tekstenLijst }), el('button', { id: 'zm-wat', text: t('wat'), onclick: () => overzicht(null) })]),
-        opslaanKnop, meerKnop]),
+      r1,
       el('div', { class: 'zm-r2' }, [apparaat, kopStatus, taalKiezer(), el('button', { text: t('ongedaan'), onclick: ongedaan }),
         el('button', { class: 'zm-uit', text: t('uitloggen'), onclick: () => { try { localStorage.removeItem(TOKKEY); } catch (e) {} location.reload(); } })])
     ]);
@@ -308,10 +310,25 @@
     zetBewerken();
   }
   function zetKnoop(n, tx) { const v = n.nodeValue; n.nodeValue = v.slice(0, v.length - v.trimStart().length) + tx + v.slice(v.trimEnd().length); }
+  /* Een wijziging geldt voor haar eigen plek, of (met het vinkje) voor alle plekken met dezelfde tekst, behalve de plekken in «uit»: daar is later iets anders gekozen.
+     De laatste keuze op een plek wint. Voorbeeld, overzicht, controlescherm en opslaan rekenen allemaal met bereik(), zodat ze altijd hetzelfde zeggen. */
+  const sleutel = (d) => d.pad + '|' + d.id + '|' + d.k;
+  const bereik = (g) => (g.overal ? g.doelen : [{ pad: g.pad, id: g.id, k: g.k }]).filter((d) => !g.uit.has(sleutel(d)));
+  const houderVan = (sl) => Array.from(edits.values()).find((g) => bereik(g).some((d) => sleutel(d) === sl)) || null;
+  const kopie = (m) => new Map(Array.from(m, (x) => [x[0], Object.assign({}, x[1], { uit: new Set(x[1].uit) })]));
+  function claim(g) {      // de plekken van g verdwijnen uit alle andere wijzigingen; wat niets meer raakt valt weg
+    const mijn = new Set(bereik(g).map(sleutel));
+    edits.forEach((h, id) => {
+      if (h === g) return;
+      h.doelen.concat([h]).forEach((d) => { if (mijn.has(sleutel(d))) h.uit.add(sleutel(d)); });
+      if (!bereik(h).length) edits.delete(id);
+    });
+  }
   function herbouw() {
     perSleutel = new Map();
-    edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; (g.overal ? g.doelen : [{ pad: g.pad, id: g.id, k: g.k }]).forEach((d) => perSleutel.set(d.pad + '|' + d.id + '|' + d.k, g.nieuw)); });
+    edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; bereik(g).forEach((d) => perSleutel.set(sleutel(d), g.nieuw)); });
   }
+  function wachten() { if (!bezig) return false; toast(t('even_wachten')); return true; }      // tijdens controleren en opslaan niets wijzigen: anders raakt het verloren
   function pasToe() {      // toont per tekststuk: niet-opgeslagen wijziging, anders de opgeslagen (nog niet gepubliceerde) tekst, anders het origineel van de pagina
     knopen.forEach((n) => {
       const w = perSleutel.has(n.__key) ? perSleutel.get(n.__key) : bewaard.has(n.__key) ? bewaard.get(n.__key) : null;
@@ -348,7 +365,7 @@
   function verberg() { if (hl) hl.style.display = 'none'; }
   function beweeg(e) { if (!bewerken) return; const d = doel(e.clientX, e.clientY); if (!d) { verberg(); return; } const r = d.rect; hl.style.cssText = 'display:block;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; }
   function klik(e) {
-    if (!bewerken) return; e.preventDefault(); e.stopPropagation(); if (bezig) return;
+    if (!bewerken) return; e.preventDefault(); e.stopPropagation(); if (wachten()) return;
     const d = doel(e.clientX, e.clientY); if (!d) { sluitPaneel(); return; }
     if (d.soort === 'tekst') tekstPaneel(d.node); else beeldPaneel(d.img, d.pad);
   }
@@ -381,29 +398,36 @@
     return r;
   }
   function tekstPaneel(n) {
+    if (wachten()) return;
     if (!n.__id) { niet(t('niet_titel'), t('niet_tekst')); return; }
-    const sl = n.__key, zelf = { pad: huidig, id: n.__id, k: n.__k }, bestaand = edits.get(sl), orig = bestaand ? bestaand.orig : n.__bron;
-    let doelen = bestaand ? bestaand.doelen : [zelf], overalAan = bestaand ? bestaand.overal : false, toegepast = false, geannuleerd = false;
-    const voor = bestaand ? { nieuw: bestaand.nieuw, overal: bestaand.overal } : null;
+    sluitPaneel();      // eerst het vorige paneel afwerken, dan pas de stand lezen
+    const sl = n.__key, zelf = { pad: huidig, id: n.__id, k: n.__k }, houder = houderVan(sl), bestaand = houder && sleutel(houder) === sl ? houder : null;
+    const orig = houder ? houder.orig : n.__bron, vooraf = kopie(edits), gid = bestaand ? bestaand.gid : 'w' + (++volgnummer);
+    let doelen = bestaand ? bestaand.doelen : [zelf], overalAan = bestaand ? bestaand.overal : false, herkozen = false, toegepast = false, geannuleerd = false;
     const ta = el('textarea', { rows: '5', id: 'zm-ta', 'aria-describedby': 'zm-ta-hulp' }); ta.value = (perSleutel.has(sl) ? perSleutel.get(sl) : n.nodeValue).trim();
-    const begin = ta.value, aangeraakt = () => edits.has(sl) || ta.value.trim() !== begin;      // alleen openen en sluiten maakt nooit een eigen wijziging
+    const begin = ta.value, aangeraakt = () => edits.has(gid) || ta.value.trim() !== begin;      // alleen openen en sluiten maakt nooit een eigen wijziging
     const hulp = el('p', { id: 'zm-ta-hulp', class: 'zm-klein', text: t('tekst_uitleg') }), melding = el('p', { class: 'zm-fout', role: 'alert' }), rij = el('div', { 'aria-live': 'polite' });
-    function zet(v) {
+    const elders = houder && !bestaand && norm(houder.nieuw) !== orig ? el('p', { class: 'zm-klein zm-let', text: t('van_elders', { naam: pagNaam(houder.pad) }) }) : null;
+    function zet(v) {      // altijd opnieuw vanaf de stand bij het openen: zo draait bv. het vinkje weer uitzetten alles netjes terug
       v = v.replace(/\s*[\r\n]+\s*/g, ' ');
-      let g = edits.get(sl); if (!g) { g = { pad: zelf.pad, id: zelf.id, k: zelf.k, orig: orig }; edits.set(sl, g); }
-      g.nieuw = v; g.doelen = doelen; g.overal = overalAan; herbouw(); pasToe(); teller();
+      const stand = kopie(vooraf);
+      let g = stand.get(gid); if (!g) { g = { gid: gid, pad: zelf.pad, id: zelf.id, k: zelf.k, orig: orig, uit: new Set() }; stand.set(gid, g); }
+      g.nieuw = v; g.doelen = doelen; g.overal = overalAan; if (herkozen) g.uit.clear();
+      edits = stand; claim(g); herbouw(); pasToe(); teller();
     }
     function check() { const leeg = !heeftLetter(ta.value); melding.textContent = leeg ? t('tekst_leeg') : ''; toepasKnop.disabled = leeg; return !leeg; }
     const toepasKnop = el('button', { class: 'zm-primair', text: t('toepassen'), onclick: () => { if (!check()) return; toegepast = true; if (aangeraakt()) zet(ta.value.trim()); sluitPaneel(); } });
-    open(t('tekst_titel'), [hulp, el('label', { for: 'zm-ta', class: 'zm-klein', text: t('tekst_label') }), ta, melding, rij], [toepasKnop,
+    open(t('tekst_titel'), [hulp, elders, el('label', { for: 'zm-ta', class: 'zm-klein', text: t('tekst_label') }), ta, melding, rij].filter(Boolean), [toepasKnop,
       el('button', { text: t('annuleren'), onclick: () => { geannuleerd = true; sluitPaneel(); } }),
       el('button', { text: t('orig_terug'), onclick: () => { toegepast = true; ta.value = orig; zet(orig); sluitPaneel(); } })]).classList.add('zm-tekst');      // de knoppen blijven onderaan in beeld, ook bij een lange lijst
     // Wat je typt blijft staan, ook als je ergens anders klikt zonder op «Toepassen» te drukken. Alleen «Annuleren» of Escape draait het terug.
     const annuleer = () => { geannuleerd = true; sluitPaneel(); };
     paneel.__escape = annuleer;
     paneel.__sluit = () => {
-      if (geannuleerd) { if (voor) { const g = edits.get(sl); g.nieuw = voor.nieuw; g.overal = voor.overal; } else edits.delete(sl); herbouw(); pasToe(); teller(); }
-      else if (!toegepast && heeftLetter(ta.value) && aangeraakt()) zet(ta.value.trim());
+      if (!geannuleerd && !toegepast && heeftLetter(ta.value) && aangeraakt()) zet(ta.value.trim());
+      if (geannuleerd || (!bestaand && !overalAan && ta.value.trim() === begin)) edits = vooraf;      // niets veranderd
+      else { const g = edits.get(gid); if (g && norm(g.nieuw) === g.orig) edits.delete(gid); }      // terug naar het origineel: geen wijziging meer (elders blijft deze plek uitgesloten)
+      herbouw(); pasToe(); teller();
     };
     ta.focus(); ta.select();
     if (smal()) { try { frame.contentWindow.scrollBy({ top: n.parentNode.getBoundingClientRect().top - 90, behavior: 'instant' }); } catch (e) {} }      // de tekst boven het paneel houden
@@ -412,18 +436,28 @@
     if (!bestaand || bestaand.doelen.length < 2) {
       rij.appendChild(el('p', { class: 'zm-klein', text: t('zoeken') }));
       setTimeout(() => {
-        const d = vindDoelen(orig); if (!d.some((x) => x.pad === zelf.pad && x.id === zelf.id && x.k === zelf.k)) d.push(zelf);
-        rij.innerHTML = ''; if (!paneel || paneel.__escape !== annuleer) return;
-        if (d.length > 1) { doelen = d; overalAan = voor ? voor.overal : false; if (edits.has(sl)) zet(ta.value); toonRij(); }      // «ook daar aanpassen» staat standaard uit
+        const d = vindDoelen(orig); if (!d.some((x) => sleutel(x) === sl)) d.push(zelf);
+        if (!paneel || paneel.__escape !== annuleer) return;
+        rij.innerHTML = '';
+        if (d.length > 1) { doelen = d; if (edits.has(gid) && heeftLetter(ta.value)) zet(ta.value); toonRij(); }      // «ook daar aanpassen» staat standaard uit
       }, 0);
     } else toonRij();
     function toonRij() {
-      const vink = el('input', { type: 'checkbox', id: 'zm-overal' }); vink.checked = overalAan;
-      vink.addEventListener('change', () => { overalAan = vink.checked; if (edits.get(sl)) zet(ta.value); });
-      rij.appendChild(el('div', { class: 'zm-ook' }, [el('p', { text: t('overal') })].concat(namenLijst(plekken(doelen, zelf)), [el('label', { for: 'zm-overal', class: 'zm-vink' }, [vink, ' ' + t('overal_vraag')])])));
+      const vink = el('input', { type: 'checkbox', id: 'zm-overal' }), let_op = el('p', { class: 'zm-klein zm-let' }); vink.checked = overalAan;
+      function waarschuw() {      // wat gebeurt er met plekken waar al iets anders gekozen is?
+        const doelSl = new Set(doelen.map(sleutel)); let plaatsen = [], tekst = 'vervangt';
+        if (overalAan && bestaand && !herkozen && bestaand.uit.size) { plaatsen = doelen.filter((d) => bestaand.uit.has(sleutel(d))); tekst = 'niet_daar'; }
+        else if (overalAan) vooraf.forEach((h) => { if (h.gid !== gid && norm(h.nieuw) !== h.orig) plaatsen = plaatsen.concat(bereik(h).filter((d) => doelSl.has(sleutel(d)) && sleutel(d) !== sl)); });
+        const namen = Array.from(new Set(plaatsen.map((d) => (d.pad === zelf.pad ? t('deze_pagina') : pagNaam(d.pad)))));
+        let_op.textContent = namen.length ? t(tekst, { lijst: namen.slice(0, 4).join(', ') + (namen.length > 4 ? ' +' + (namen.length - 4) : '') }) : '';
+      }
+      vink.addEventListener('change', () => { overalAan = vink.checked; herkozen = vink.checked; if (edits.has(gid) && heeftLetter(ta.value)) zet(ta.value); waarschuw(); });
+      rij.appendChild(el('div', { class: 'zm-ook' }, [el('p', { text: t('overal') })].concat(namenLijst(plekken(doelen, zelf)), [el('label', { for: 'zm-overal', class: 'zm-vink' }, [vink, ' ' + t('overal_vraag')]), let_op])));
+      waarschuw();
     }
   }
   function beeldPaneel(img, pad) {
+    if (wachten()) return;
     const sl = huidig + '|' + img.__id + '|alt', alt0 = altEdits.get(sl) ? altEdits.get(sl).orig : bewaardAlt.has(sl) ? bewaardAlt.get(sl) : img.__alt0;
     const kan = pad && /\.(png|jpe?g|webp)$/i.test(pad), inh = [];
     let bestand = null, alt = null, geannuleerd = false;
@@ -479,7 +513,7 @@
     });
   }
   function tekstenLijst() {
-    if (!doc) return;
+    if (!doc || wachten()) return;
     const filter = el('input', { type: 'text', id: 'zm-filter', 'aria-label': t('filter'), placeholder: t('filter') }), ul = el('ul', { class: 'zm-lijst' });
     function vul() {
       const q = norm(filter.value).toLowerCase(); ul.innerHTML = ''; let n = 0;
@@ -496,12 +530,18 @@
   /* ---------- «Wat verandert er?» ---------- */
   function lijstItems() {      // alles wat nu nog niet is opgeslagen, leesbaar
     const r = [];
-    edits.forEach((g, sl) => { if (norm(g.nieuw) === g.orig) return; r.push({ soort: 'tekst', sl: sl, pad: g.pad, voor: g.orig, na: g.nieuw, ook: g.overal ? plekken(g.doelen, g) : [] }); });
+    edits.forEach((g, gid) => {
+      const b = bereik(g); if (norm(g.nieuw) === g.orig || !b.length) return;
+      const hoofd = b.find((d) => sleutel(d) === sleutel(g)) || b[0];
+      r.push({ soort: 'tekst', sl: gid, pad: hoofd.pad, voor: g.orig, na: g.nieuw, ook: plekken(b, hoofd) });
+    });
     altEdits.forEach((a, sl) => { if (a.nieuw === a.orig) return; r.push({ soort: 'alt', sl: sl, pad: a.pad, voor: a.orig, na: a.nieuw }); });
     beeldEdits.forEach((v, pad) => { r.push({ soort: 'foto', sl: pad, pad: v.pagina, url: v.url, oud: beeldBewaard.has(pad) ? beeldBewaard.get(pad).url : BASE + pad }); });
     return r;
   }
   function overzicht(klaar) {      // klaar: resultaat van voorbereid() als dit het controle-scherm voor opslaan is
+    if (!klaar && wachten()) return;
+    sluitPaneel();
     const items = lijstItems(), inh = [];
     if (!items.length) inh.push(el('p', { text: t('leeg') }));
     if (klaar) {
@@ -564,9 +604,7 @@
     return gh('/git/ref/heads/' + BRANCH).then((ref) => { basisSha = ref.object.sha; return gh('/git/commits/' + basisSha); }).then((c) => {
       treeSha = c.tree.sha;
       const perPad = {}, add = (pad, w) => { (perPad[pad] = perPad[pad] || []).push(w); };
-      const perPlek = new Map();      // raken twee wijzigingen dezelfde plek, dan geldt de laatste (net als op het scherm, zie herbouw)
-      edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; (g.overal ? g.doelen : [{ pad: g.pad, id: g.id, k: g.k }]).forEach((d) => perPlek.set(d.pad + '|' + d.id + '|' + d.k, { pad: d.pad, w: { soort: 'tekst', id: d.id, k: d.k, orig: g.orig, nieuw: g.nieuw } })); });
-      perPlek.forEach((x) => add(x.pad, x.w));
+      edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; bereik(g).forEach((d) => add(d.pad, { soort: 'tekst', id: d.id, k: d.k, orig: g.orig, nieuw: g.nieuw })); });      // twee wijzigingen op één plek kan niet; gebeurt het toch, dan weigert K.pas
       altEdits.forEach((a) => { if (a.nieuw !== a.orig) add(a.pad, { soort: 'attr', id: a.id, naam: 'alt', orig: a.orig, nieuw: a.nieuw }); });
       const pads = Object.keys(perPad), uit = { basisSha, treeSha, bestanden: [], beelden: [], controle: [], aantalStukken: 0 };
       return Promise.all(pads.map((p) => gh('/contents/' + p + '?ref=' + basisSha, { raw: true }).then((oud) => ({ pad: p, oud: oud })))).then((geladen) => {
@@ -590,9 +628,13 @@
     teller(); status('');
     toast(e.nietGh ? e.message : e.status === 403 || e.status === 401 ? t('geen_recht') + reden(e) : t('mislukt', { fout: e.message }) + reden(e), 'fout');
   }
+  function controleren() {
+    bezig = true; opslaanKnop.disabled = true; status(t('opslaan_bezig'), true);
+    voorbereid().then((v) => { bezig = false; teller(); status(''); overzicht(v); }).catch(foutMelding);
+  }
   function opslaan() {
-    if (!aantal()) return; opslaanKnop.disabled = true; status(t('opslaan_bezig'), true);
-    voorbereid().then((v) => { teller(); status(''); overzicht(v); }).catch(foutMelding);
+    if (bezig) return; sluitPaneel(); if (!aantal()) return;
+    controleren();
   }
   function zetLive(v) {
     sluitPaneel(); bezig = true; opslaanKnop.disabled = true; status(t('opslaan_bezig2'), true);
@@ -604,7 +646,7 @@
       .then((cm) => gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: cm.sha, force: false } }))
       .then(() => klaarOpgeslagen(v))
       .catch((e) => {
-        if (e.status === 422) { bezig = false; toast(t('intussen'), 'fout'); status(t('opslaan_bezig'), true); voorbereid().then((nw) => { teller(); status(''); overzicht(nw); }).catch(foutMelding); }
+        if (e.status === 422) { toast(t('intussen'), 'fout'); controleren(); }
         else foutMelding(e);
       });
   }
@@ -638,6 +680,7 @@
     setTimeout(ronde, 6000);
   }
   function ongedaan() {
+    if (wachten()) return;
     if (aantal() && !confirm(t('ong_verlies'))) return;
     gh('/git/ref/heads/' + BRANCH).then((ref) => {
       const head = ref.object.sha;

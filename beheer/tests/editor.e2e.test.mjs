@@ -254,6 +254,91 @@ for (const browserNaam of BROWSERS) {
     assert.deepEqual(paginas(REPO).filter((p) => x.mock.bestand(p) !== lees(p)).sort(), pags.slice().sort());
   });
 
+  const h1Tekst = (x, tekst) => x.frame.evaluate((t) => Array.from(document.querySelectorAll('[data-cms^="t"]')).some((e) => Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.nodeValue.trim() === t)), tekst);
+  async function openTekst(x, zoek) {      // opent de eerste tekst uit de lijst die op 'zoek' past
+    await x.page.click('text=Teksten op deze pagina'); await x.page.fill('#zm-filter', zoek.slice(0, 25)); await x.page.click('.zm-lijst button >> nth=0');
+    await x.page.waitForSelector('.zm-paneel textarea'); await alleenHier(x.page);
+  }
+  const toepassen = (x) => x.page.click('.zm-paneel .zm-knoppen .zm-primair');
+  const tweede = (pags) => pags.find((p) => p !== 'index.html' && p !== '404.html');
+  const nieuweWaarde = (x, p) => (x.mock.bestand(p) === lees(p) ? null : verschil(lees(p), x.mock.bestand(p)).nieuw.trim());
+  async function eerstDaarDanOveral(x) {      // p2 apart op BBB, daarna op de startpagina AAA met «Daar ook aanpassen»
+    const g = gedeeldeTekst(), p2 = tweede(g.pags);
+    await naarPagina(x, p2); await openTekst(x, g.tekst); await x.page.fill('.zm-paneel textarea', 'Keuze BBB'); await toepassen(x);
+    await naarPagina(x, 'index.html'); await openTekst(x, g.tekst); return { ...g, p2 };
+  }
+  const controle = async (x) => { await x.page.click('.zm-bar .zm-primair'); await x.page.waitForSelector('.zm-paneel details'); return x.page.$$eval('.zm-paneel .zm-item', (l) => l.map((i) => i.textContent)); };
+  const online = async (x) => { await x.page.click('.zm-paneel button:has-text("Zet online")'); await x.page.waitForFunction(() => /Opgeslagen/.test(document.getElementById('zm-toast')?.textContent || ''), null, { timeout: 10000 }); };
+  const naamVan = async (x) => (await x.page.textContent('.zm-pagkies .zm-pagnaam')).trim();
+
+  T('eerst daar apart, dan overal, dan daar opnieuw: scherm, controle en commit zijn gelijk', async (s) => {
+    const x = await open(s), { tekst, pags, p2 } = await eerstDaarDanOveral(x);
+    await x.page.check('#zm-overal'); assert.match(await x.page.innerText('.zm-paneel'), /had je al iets anders/i, 'waarschuwing dat de aparte keuze vervangen wordt');
+    await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await toepassen(x);
+    await naarPagina(x, p2); const naam2 = await naamVan(x); assert.ok(await h1Tekst(x, 'Keuze AAA'));
+    await openTekst(x, 'Keuze AAA'); assert.match(await x.page.innerText('.zm-paneel'), /al aangepast via de pagina/i); await x.page.fill('.zm-paneel textarea', 'Keuze CCC'); await toepassen(x);
+    assert.ok(await h1Tekst(x, 'Keuze CCC'), 'het voorbeeld toont CCC');
+    const items = await controle(x); assert.equal(items.length, 2);
+    const van = items.find((i) => i.includes('Keuze AAA')), daar = items.find((i) => i.includes('Keuze CCC')); assert.ok(van && daar && !daar.includes('Keuze AAA'));
+    assert.ok(!(await x.page.$$eval('.zm-paneel .zm-ookop li, .zm-paneel .zm-ookrest li', (l) => l.map((e) => e.textContent))).includes(naam2), 'AAA noemt p2 niet meer');
+    await online(x); for (const p of pags) assert.equal(nieuweWaarde(x, p), p === p2 ? 'Keuze CCC' : 'Keuze AAA', p);
+  });
+
+  T('openen en sluiten op een pagina onder een gedeelde wijziging verandert niets', async (s) => {
+    const x = await open(s), { tekst, pags } = gedeeldeTekst(), p2 = tweede(pags);
+    await openTekst(x, tekst); await x.page.check('#zm-overal'); await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await toepassen(x);
+    await naarPagina(x, p2); await openTekst(x, 'Keuze AAA'); await toepassen(x); await openTekst(x, 'Keuze AAA'); await x.page.click('.zm-paneel .zm-x');
+    assert.equal((await controle(x)).length, 1); await online(x); for (const p of pags) assert.equal(nieuweWaarde(x, p), 'Keuze AAA', p);
+  });
+
+  T('«Oorspronkelijke tekst terugzetten» op een pagina onder een gedeelde wijziging werkt echt', async (s) => {
+    const x = await open(s), { tekst, pags } = gedeeldeTekst(), p2 = tweede(pags);
+    await openTekst(x, tekst); await x.page.check('#zm-overal'); await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await toepassen(x);
+    await naarPagina(x, p2); const naam2 = await naamVan(x); await openTekst(x, 'Keuze AAA'); await x.page.click('.zm-paneel >> text=Oorspronkelijke tekst terugzetten');
+    assert.ok(await h1Tekst(x, tekst), 'p2 toont weer de oude tekst'); assert.ok(!(await h1Tekst(x, 'Keuze AAA')));
+    assert.equal((await controle(x)).length, 1);
+    assert.ok(!(await x.page.$$eval('.zm-paneel .zm-ookop li, .zm-paneel .zm-ookrest li', (l) => l.map((e) => e.textContent))).includes(naam2));
+    await online(x); for (const p of pags) assert.equal(nieuweWaarde(x, p), p === p2 ? null : 'Keuze AAA', p);
+  });
+
+  T('eerst overal, dan daar apart: de gedeelde wijziging noemt die pagina niet en overschrijft ze later niet', async (s) => {
+    const x = await open(s), { tekst, pags } = gedeeldeTekst(), p2 = tweede(pags);
+    await openTekst(x, tekst); await x.page.check('#zm-overal'); await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await toepassen(x);
+    await naarPagina(x, p2); const naam2 = await naamVan(x); await openTekst(x, 'Keuze AAA'); await x.page.fill('.zm-paneel textarea', 'Keuze BBB'); await toepassen(x);
+    await naarPagina(x, 'index.html'); await openTekst(x, 'Keuze AAA'); assert.match(await x.page.innerText('.zm-paneel'), /koos je al iets anders/i);
+    await x.page.fill('.zm-paneel textarea', 'Keuze AAA2'); await toepassen(x);
+    await controle(x); assert.ok(!(await x.page.$$eval('.zm-paneel .zm-ookop li, .zm-paneel .zm-ookrest li', (l) => l.map((e) => e.textContent))).includes(naam2));
+    await online(x); for (const p of pags) assert.equal(nieuweWaarde(x, p), p === p2 ? 'Keuze BBB' : 'Keuze AAA2', p);
+  });
+
+  T('vinkje aan en weer uit, of Annuleren: de aparte keuze op de andere pagina blijft', async (s) => {
+    const x = await open(s), { pags, p2 } = await eerstDaarDanOveral(x);
+    await x.page.check('#zm-overal'); await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await x.page.click('.zm-paneel >> text=Annuleren');
+    await openTekst(x, gedeeldeTekst().tekst); await x.page.check('#zm-overal'); await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await x.page.uncheck('#zm-overal'); await toepassen(x);
+    await controle(x); await online(x); for (const p of pags) assert.equal(nieuweWaarde(x, p), p === p2 ? 'Keuze BBB' : p === 'index.html' ? 'Keuze AAA' : null, p);
+  });
+
+  T('tijdens het controleren en opslaan kan niets gewijzigd worden (niets raakt verloren)', async (s) => {
+    const x = await open(s);
+    await klikOp(x.page, x.frame, 'h1[data-cms]'); await x.page.fill('.zm-paneel textarea', 'Eerste keuze'); await toepassen(x);
+    await x.page.route('**/contents/**', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+    await x.page.click('.zm-bar .zm-primair'); await x.page.click('text=Teksten op deze pagina');
+    if (await x.page.$('.zm-lijst button')) await x.page.click('.zm-lijst button >> nth=0');
+    assert.equal(await x.page.$('.zm-paneel textarea'), null, 'geen tekstpaneel tijdens de controle');
+    assert.match(await x.page.textContent('#zm-toast'), /Even wachten/);
+    await x.page.waitForSelector('.zm-paneel details'); await online(x);
+    assert.equal(verschil(lees('index.html'), x.mock.bestand('index.html')).nieuw.trim(), 'Eerste keuze');
+  });
+
+  T('smal scherm: de toetsvolgorde volgt het scherm', async (s) => {
+    const x = await open(s, { viewport: { width: 390, height: 844 } });
+    const volgorde = () => x.page.$$eval('.zm-r1 button', (l) => l.filter((e) => e.getClientRects().length).map((e) => ({ n: e.textContent.trim(), y: Math.round(e.getBoundingClientRect().top), x: Math.round(e.getBoundingClientRect().left) })));
+    await x.page.click('.zm-meer'); const l = await volgorde(), gesorteerd = l.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+    assert.deepEqual(l.map((e) => e.n), gesorteerd.map((e) => e.n));
+    await x.page.setViewportSize({ width: 1400, height: 900 }); await x.page.waitForTimeout(200); const b = await volgorde();
+    assert.deepEqual(b.map((e) => e.n), b.slice().sort((p, q) => p.x - q.x).map((e) => e.n)); assert.equal(b[b.length - 1].n.startsWith('Opslaan'), true);
+  });
+
   T('paginalijst: alleen echte pagina\'s, gewone namen in groepen, met zoekveld', async (s) => {
     const x = await open(s);
     await x.page.click('.zm-pagkies'); await x.page.waitForSelector('.zm-kies');
