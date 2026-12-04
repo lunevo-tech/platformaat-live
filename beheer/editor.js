@@ -44,7 +44,7 @@
       ong_niet_hier: 'De laatste wijziging komt niet uit deze editor. Ongedaan maken kan dan alleen via GitHub.', ong_vraag: 'De laatste opslag ongedaan maken?\n\nJe website gaat terug naar hoe ze daarvoor was.', ong_verlies: 'Je hebt niet-opgeslagen aanpassingen. Die gaan verloren als je de pagina ververst. Doorgaan met ongedaan maken van de laatste opslag?',
       ong_ok: 'Ongedaan gemaakt. Over ongeveer 1 tot 2 minuten staat de vorige versie weer online.', ong_fout: 'Ongedaan maken mislukt ({fout}).', ong_bericht: 'Laatste opslag van de editor ongedaan gemaakt', pagina_open: 'De pagina kon niet worden geopend.', gevonden: 'Geen pagina\'s gevonden in de repo',
       commit_n: '{n} bestand', commit_m: '{n} bestanden', start_titel: 'Startpagina', pagina_kies: 'Kies een pagina', zoek_pagina: 'Zoek een pagina', geen_pagina: 'Geen pagina gevonden.', gr_hoofd: 'Hoofdpagina\'s', gr_diensten: 'Diensten', gr_artikels: 'Artikels', gr_sectoren: 'Sectoren',
-      ov_diensten: 'Overzicht diensten', ov_artikels: 'Overzicht artikels', ov_sectoren: 'Overzicht sectoren', pag_404: 'Foutpagina', meer: 'Meer', uit_hint: 'Bewerken staat uit: je kan door de site klikken.', andere_pagina: 'Andere pagina', van_elders: 'Deze tekst is al aangepast via de pagina «{naam}». Wat je hier typt geldt alleen hier, tenzij je het vinkje aanzet.', vervangt: 'Let op: op {lijst} had je al iets anders aangepast. Dat wordt vervangen.', niet_daar: 'Niet op {lijst}: daar koos je al iets anders. Zet het vinkje uit en weer aan om dat toch te vervangen.', even_wachten: 'Even wachten: je wijziging wordt gecontroleerd of opgeslagen.', vreemd: 'Deze pagina kan je hier niet aanpassen. Kies een andere pagina bovenaan.'
+      ov_diensten: 'Overzicht diensten', ov_artikels: 'Overzicht artikels', ov_sectoren: 'Overzicht sectoren', pag_404: 'Foutpagina', meer: 'Meer', uit_hint: 'Bewerken staat uit: je kan door de site klikken.', andere_pagina: 'Andere pagina', van_elders: 'Deze tekst is al aangepast via de pagina «{naam}». Wat je hier typt geldt alleen hier, tenzij je het vinkje aanzet.', vervangt: 'Let op: op {lijst} had je al iets anders aangepast. Dat wordt vervangen.', niet_daar: 'Niet op {lijst}: daar koos je al iets anders. Zet het vinkje uit en weer aan om dat toch te vervangen.', even_wachten: 'Even wachten: je wijziging wordt gecontroleerd of opgeslagen.', foto_bezig: 'Even wachten: je foto wordt nog verwerkt. Klik daarna op «Opslaan».', vreemd: 'Deze pagina kan je hier niet aanpassen. Kies een andere pagina bovenaan.'
     },
     fr: {
       titel: 'Modifier {naam}', intro: 'Vous ouvrez la vraie page, vous cliquez sur un texte ou une photo, vous la modifiez et vous le voyez tout de suite.', let_op: 'Attention : après « Enregistrer » et « Mettre en ligne », votre modification est sur votre site. « Annuler le dernier enregistrement » permet de revenir en arrière.',
@@ -71,7 +71,7 @@
       ong_niet_hier: 'La dernière modification ne vient pas de cet éditeur. L\'annulation n\'est alors possible que via GitHub.', ong_vraag: 'Annuler le dernier enregistrement ?\n\nVotre site reviendra à son état précédent.', ong_verlies: 'Vous avez des modifications non enregistrées. Elles seront perdues si vous actualisez la page. Annuler quand même le dernier enregistrement ?',
       ong_ok: 'Annulé. Dans environ 1 à 2 minutes, la version précédente est de nouveau en ligne.', ong_fout: 'Échec de l\'annulation ({fout}).', ong_bericht: 'Dernier enregistrement de l\'éditeur annulé', pagina_open: 'La page n\'a pas pu être ouverte.', gevonden: 'Aucune page trouvée dans le dépôt',
       commit_n: '{n} fichier', commit_m: '{n} fichiers', start_titel: 'Page d\'accueil', pagina_kies: 'Choisissez une page', zoek_pagina: 'Rechercher une page', geen_pagina: 'Aucune page trouvée.', gr_hoofd: 'Pages principales', gr_diensten: 'Services', gr_artikels: 'Articles', gr_sectoren: 'Secteurs',
-      ov_diensten: 'Aperçu des services', ov_artikels: 'Aperçu des articles', ov_sectoren: 'Aperçu des secteurs', pag_404: 'Page d\'erreur', meer: 'Plus', uit_hint: 'La modification est désactivée : vous pouvez naviguer sur le site.', andere_pagina: 'Autre page', van_elders: 'Ce texte a déjà été modifié via la page « {naam} ». Ce que vous tapez ici vaut uniquement ici, sauf si vous cochez la case.', vervangt: 'Attention : sur {lijst}, vous aviez déjà fait une autre modification. Elle sera remplacée.', niet_daar: 'Pas sur {lijst} : vous y avez déjà choisi autre chose. Décochez puis recochez la case pour le remplacer quand même.', even_wachten: 'Un instant : votre modification est en cours de vérification ou d\'enregistrement.', vreemd: 'Cette page ne peut pas être modifiée ici. Choisissez une autre page en haut.'
+      ov_diensten: 'Aperçu des services', ov_artikels: 'Aperçu des articles', ov_sectoren: 'Aperçu des secteurs', pag_404: 'Page d\'erreur', meer: 'Plus', uit_hint: 'La modification est désactivée : vous pouvez naviguer sur le site.', andere_pagina: 'Autre page', van_elders: 'Ce texte a déjà été modifié via la page « {naam} ». Ce que vous tapez ici vaut uniquement ici, sauf si vous cochez la case.', vervangt: 'Attention : sur {lijst}, vous aviez déjà fait une autre modification. Elle sera remplacée.', niet_daar: 'Pas sur {lijst} : vous y avez déjà choisi autre chose. Décochez puis recochez la case pour le remplacer quand même.', even_wachten: 'Un instant : votre modification est en cours de vérification ou d\'enregistrement.', foto_bezig: 'Un instant : votre photo est encore en cours de traitement. Cliquez ensuite sur « Enregistrer ».', vreemd: 'Cette page ne peut pas être modifiée ici. Choisissez une autre page en haut.'
     },
     en: {
       titel: 'Edit {naam}', intro: 'You open the real page, click a text or photo, change it and see the result straight away.', let_op: 'Note: after "Save" and "Put online" your change is on your website. "Undo last save" takes you back.',
@@ -98,7 +98,7 @@
       ong_niet_hier: 'The last change did not come from this editor. Undoing it is then only possible through GitHub.', ong_vraag: 'Undo the last save?\n\nYour website goes back to how it was before.', ong_verlies: 'You have unsaved changes. They are lost if you refresh the page. Undo the last save anyway?',
       ong_ok: 'Undone. In about 1 to 2 minutes the previous version is online again.', ong_fout: 'Undo failed ({fout}).', ong_bericht: 'Last save from the editor undone', pagina_open: 'The page could not be opened.', gevonden: 'No pages found in the repository',
       commit_n: '{n} file', commit_m: '{n} files', start_titel: 'Home page', pagina_kies: 'Choose a page', zoek_pagina: 'Search for a page', geen_pagina: 'No page found.', gr_hoofd: 'Main pages', gr_diensten: 'Services', gr_artikels: 'Articles', gr_sectoren: 'Sectors',
-      ov_diensten: 'Services overview', ov_artikels: 'Articles overview', ov_sectoren: 'Sectors overview', pag_404: 'Error page', meer: 'More', uit_hint: 'Editing is off: you can click through the site.', andere_pagina: 'Other page', van_elders: 'This text was already changed via the page "{naam}". What you type here applies only here, unless you tick the box.', vervangt: 'Note: on {lijst} you had already made a different change. It will be replaced.', niet_daar: 'Not on {lijst}: you already chose something else there. Untick and tick the box again to replace it anyway.', even_wachten: 'One moment: your change is being checked or saved.', vreemd: 'This page cannot be edited here. Choose another page at the top.'
+      ov_diensten: 'Services overview', ov_artikels: 'Articles overview', ov_sectoren: 'Sectors overview', pag_404: 'Error page', meer: 'More', uit_hint: 'Editing is off: you can click through the site.', andere_pagina: 'Other page', van_elders: 'This text was already changed via the page "{naam}". What you type here applies only here, unless you tick the box.', vervangt: 'Note: on {lijst} you had already made a different change. It will be replaced.', niet_daar: 'Not on {lijst}: you already chose something else there. Untick and tick the box again to replace it anyway.', even_wachten: 'One moment: your change is being checked or saved.', foto_bezig: 'One moment: your photo is still being processed. Then click "Save".', vreemd: 'This page cannot be edited here. Choose another page at the top.'
     }
   };
   let taal = 'nl'; try { taal = localStorage.getItem(TAALKEY) || ''; } catch (e) {}
@@ -126,7 +126,7 @@
   let perSleutel = new Map();      // alle te tonen niet-opgeslagen teksten: pad|id|k -> nieuwe tekst
   const bewaard = new Map(), bewaardAlt = new Map(), beeldBewaard = new Map();      // opgeslagen maar nog niet gepubliceerd: ze blijven zichtbaar tot de site bijgewerkt is
   let wachtTeller = 0, bewerken = true, huidig = STARTPAGINA, frame, doc, hl, paneel, laatsteFocus = null, knopen = [], vreemd = false;      // vreemd: het kader toont een pagina die niet in de lijst staat
-  let kopStatus, opslaanKnop, bewerkKnop, paginaKnop, meerKnop, kop, bezig = false, aantalNul = false;
+  let kopStatus, opslaanKnop, bewerkKnop, paginaKnop, meerKnop, kop, bezig = false, aantalNul = false, verkleint = 0;      // verkleint: aantal foto's dat nog verwerkt wordt
 
   function gh(pad, opt) {
     opt = opt || {};
@@ -448,7 +448,7 @@
         const doelSl = new Set(doelen.map(sleutel)); let plaatsen = [], tekst = 'vervangt';
         if (overalAan && bestaand && !herkozen && bestaand.uit.size) { plaatsen = doelen.filter((d) => bestaand.uit.has(sleutel(d))); tekst = 'niet_daar'; }
         else if (overalAan) vooraf.forEach((h) => { if (h.gid !== gid && norm(h.nieuw) !== h.orig) plaatsen = plaatsen.concat(bereik(h).filter((d) => doelSl.has(sleutel(d)) && sleutel(d) !== sl)); });
-        const namen = Array.from(new Set(plaatsen.map((d) => (d.pad === zelf.pad ? t('deze_pagina') : pagNaam(d.pad)))));
+        const namen = Array.from(new Set(plaatsen.map((d) => (d.pad === zelf.pad ? t('deze_pagina').toLowerCase() : pagNaam(d.pad)))));      // midden in een zin: kleine letter
         let_op.textContent = namen.length ? t(tekst, { lijst: namen.slice(0, 4).join(', ') + (namen.length > 4 ? ' +' + (namen.length - 4) : '') }) : '';
       }
       vink.addEventListener('change', () => { overalAan = vink.checked; herkozen = vink.checked; if (edits.has(gid) && heeftLetter(ta.value)) zet(ta.value); waarschuw(); });
@@ -466,7 +466,8 @@
       bestand = el('input', { type: 'file', accept: 'image/*', id: 'zm-bestand' });
       bestand.addEventListener('change', () => {
         const f = bestand.files[0]; if (!f) return;
-        verkleinen(f, mime).then((blob) => {
+        verkleint++;
+        verkleinen(f, mime).finally(() => { verkleint--; }).then((blob) => {
           const v = beeldEdits.get(pad); if (v && v.url) URL.revokeObjectURL(v.url);
           beeldEdits.set(pad, { blob: blob, url: URL.createObjectURL(blob), pagina: v ? v.pagina : huidig }); pasBeeldenToe(); teller(); toast(t('foto_vervangen'));
         }).catch(() => { toast(t('foto_fout'), 'fout'); });
@@ -633,7 +634,7 @@
     voorbereid().then((v) => { bezig = false; teller(); status(''); overzicht(v); }).catch(foutMelding);
   }
   function opslaan() {
-    if (bezig) return; sluitPaneel(); if (!aantal()) return;
+    if (bezig) return; if (verkleint) { toast(t('foto_bezig')); return; } sluitPaneel(); if (!aantal()) return;
     controleren();
   }
   function zetLive(v) {

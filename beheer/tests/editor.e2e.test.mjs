@@ -273,7 +273,7 @@ for (const browserNaam of BROWSERS) {
 
   T('eerst daar apart, dan overal, dan daar opnieuw: scherm, controle en commit zijn gelijk', async (s) => {
     const x = await open(s), { tekst, pags, p2 } = await eerstDaarDanOveral(x);
-    await x.page.check('#zm-overal'); assert.match(await x.page.innerText('.zm-paneel'), /had je al iets anders/i, 'waarschuwing dat de aparte keuze vervangen wordt');
+    await x.page.check('#zm-overal'); assert.match(await x.page.innerText('.zm-paneel'), /had je al iets anders/i, 'waarschuwing dat de aparte keuze vervangen wordt'); assert.doesNotMatch(await x.page.innerText('.zm-paneel'), /op Deze pagina/);
     await x.page.fill('.zm-paneel textarea', 'Keuze AAA'); await toepassen(x);
     await naarPagina(x, p2); const naam2 = await naamVan(x); assert.ok(await h1Tekst(x, 'Keuze AAA'));
     await openTekst(x, 'Keuze AAA'); assert.match(await x.page.innerText('.zm-paneel'), /al aangepast via de pagina/i); await x.page.fill('.zm-paneel textarea', 'Keuze CCC'); await toepassen(x);
@@ -328,6 +328,22 @@ for (const browserNaam of BROWSERS) {
     assert.match(await x.page.textContent('#zm-toast'), /Even wachten/);
     await x.page.waitForSelector('.zm-paneel details'); await online(x);
     assert.equal(verschil(lees('index.html'), x.mock.bestand('index.html')).nieuw.trim(), 'Eerste keuze');
+  });
+
+  T('een foto die nog verwerkt wordt gaat niet verloren: «Opslaan» wacht erop', async (s) => {
+    const x = await open(s);
+    await klikOp(x.page, x.frame, 'h1[data-cms]'); await x.page.fill('.zm-paneel textarea', 'Kop met foto'); await toepassen(x);
+    await x.page.evaluate(() => { const echt = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (...a) { setTimeout(() => echt.apply(this, a), 1500); }; });
+    const info = await x.frame.evaluate(() => { const i = Array.from(document.querySelectorAll('img[data-cms^="i"]')).find((im) => /\.(png|jpe?g|webp)$/i.test(im.getAttribute('src') || '') && im.getBoundingClientRect().width > 20); i.scrollIntoView({ block: 'center', behavior: 'instant' }); return { id: i.getAttribute('data-cms'), pad: i.getAttribute('src').replace(/^\//, '') }; });
+    await x.page.waitForTimeout(400);
+    const r = await x.frame.evaluate((i) => { const b = document.querySelector('img[data-cms="' + i + '"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }, info.id);
+    const fb = await (await x.page.$('#zm-frame')).boundingBox(); await x.page.mouse.click(fb.x + r.x, fb.y + r.y);
+    await x.page.waitForSelector('.zm-paneel input[type=file]'); await x.page.setInputFiles('.zm-paneel input[type=file]', { name: 'nieuw.png', mimeType: 'image/png', buffer: PNG });
+    await x.page.click('.zm-bar .zm-primair');
+    assert.match(await x.page.textContent('#zm-toast'), /foto wordt nog verwerkt/); assert.equal(await x.page.$('.zm-paneel details'), null);
+    await x.page.waitForFunction(() => /Foto vervangen/.test(document.getElementById('zm-toast')?.textContent || ''), null, { timeout: 10000 });
+    const items = await controle(x); assert.equal(items.length, 2); await online(x);
+    assert.ok(!x.mock.bestand(info.pad).equals(fs.readFileSync(path.join(REPO, info.pad))), 'de foto is mee opgeslagen');
   });
 
   T('smal scherm: de toetsvolgorde volgt het scherm', async (s) => {
