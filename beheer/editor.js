@@ -12,12 +12,15 @@
   const TOKKEY = SC.dataset.tokenkey || ('zm-token-' + REPO), TAALKEY = 'zm-editor-taal';
   const STARTPAGINA = 'index.html';
   const LETTER = /[A-Za-zÀ-ɏͰ-ϿЀ-ӿ]/;      // dezelfde regel als in cms-kern.js: alleen tekst met een letter telt als tekststuk
-  const NIET = ['beheer/', 'venster/', 'werk-logos/', 'assets/'];
+  const NIET = /^(beheer|venster|werk-logos|assets|v\d+)\//;      // geen pagina's van de site: de editor, het voorbeeldvenster, mappen met beelden en proefversies (v49/ ...)
+  const GROEPEN = ['hoofd', 'diensten', 'artikels', 'sectoren'];
+  const OVERZICHT = { 'diensten.html': 'ov_diensten', 'kennis.html': 'ov_artikels', 'sectoren.html': 'ov_sectoren' };
+  const VOLGORDE = [/^index\.html$/, /^werkwijze/, /^prijzen/, /^werk\.html$/, /^case-/, /^faq/, null, /^privacy/, /^cookies/, /^bedrijfsgegevens/];      // hoofdpagina's; null = alle andere
 
   /* ---------- teksten in drie talen ---------- */
   const TT = {
     nl: {
-      titel: '{naam} aanpassen', intro: 'Je opent de echte pagina, klikt op een tekst of foto, past aan en ziet het meteen.', let_op: 'Let op: Opslaan zet je wijziging meteen live. Met «Laatste opslag ongedaan maken» kan je terug.',
+      titel: '{naam} aanpassen', intro: 'Je opent de echte pagina, klikt op een tekst of foto, past aan en ziet het meteen.', let_op: 'Let op: na «Opslaan» en «Zet online» staat je wijziging op je website. Met «Laatste opslag ongedaan maken» kan je terug.',
       eenmalig: 'Eenmalig inloggen met je GitHub-toegangstoken. Het blijft alleen in deze browser.', token_ph: 'Plak hier je toegangstoken', inloggen: 'Inloggen', controleren: 'Even controleren...',
       token_fout: 'Dit token werkt niet voor deze repo. Het moet toegang hebben tot {repo} met Contents op «Read and write».', geen_schrijf: 'Dit token mag niets opslaan in {repo}. Geef het Contents: «Read and write».',
       token_verlopen: 'Je token is niet meer geldig. Plak een nieuw token.', laden: 'Even laden...', laden_mislukt: 'Laden mislukt', laden_uitleg: 'Kon de pagina\'s niet ophalen ({fout}). Ververs de pagina.',
@@ -25,25 +28,26 @@
       ongedaan: 'Laatste opslag ongedaan maken', uitloggen: 'Uitloggen', computer: 'Computer', tablet: 'Tablet', telefoon: 'Telefoon', taal: 'Taal van de editor', apparaat: 'Schermgrootte',
       teksten: 'Teksten op deze pagina', wat: 'Wat verandert er?', sluiten: 'Sluiten', voorbeeld: 'Voorbeeld van de site', niet_opgeslagen: 'Je hebt niet-opgeslagen aanpassingen.',
       lijst_titel: 'Teksten op deze pagina', lijst_uitleg: 'Kies een tekst om ze aan te passen. Handig met het toetsenbord.', filter: 'Zoek in de teksten', geen_teksten: 'Geen teksten gevonden.',
-      tekst_titel: 'Tekst aanpassen', tekst_uitleg: 'Je ziet de wijziging meteen. Ze gaat pas live na «Opslaan».', tekst_label: 'Tekst', toepassen: 'Toepassen', annuleren: 'Annuleren', orig_terug: 'Oorspronkelijke tekst terugzetten',
-      tekst_leeg: 'Laat minstens één letter staan. Een tekst helemaal wissen kan hier niet.', zoeken: 'Zoeken waar deze tekst nog meer staat...', overal: 'Deze tekst staat {n} keer op {m} pagina\'s: {lijst}.', overal_vink: 'Ook op die andere plekken aanpassen (haal het vinkje weg voor alleen hier)',
+      tekst_titel: 'Tekst aanpassen', tekst_uitleg: 'Je ziet de wijziging meteen. Ze staat pas op je website na «Opslaan» en «Zet online».', tekst_label: 'Tekst', toepassen: 'Toepassen', annuleren: 'Annuleren', orig_terug: 'Oorspronkelijke tekst terugzetten',
+      tekst_leeg: 'Laat minstens één letter staan. Een tekst helemaal wissen kan hier niet.', zoeken: 'Zoeken waar deze tekst nog meer staat...', overal: 'Deze tekst staat ook op:', overal_vraag: 'Daar ook aanpassen?', deze_pagina: 'Deze pagina', toon_alle: 'en nog {n} andere',
       niet_titel: 'Tekst niet aanpasbaar', niet_tekst: 'Deze tekst wordt door de site zelf opgebouwd of hoort bij een onderdeel dat de editor niet bewerkt. Ze kan hier niet worden aangepast.',
-      foto_titel: 'Foto aanpassen', foto_uitleg: 'Kies een nieuwe foto. Ze vervangt dit bestand ({pad}) overal op de site waar het gebruikt wordt. Ze wordt automatisch verkleind.', foto_kies: 'Nieuwe foto', alt_label: 'Beschrijving van de foto (alt-tekst)',
-      foto_terug: 'Wijziging ongedaan maken', foto_vervangen: 'Foto vervangen. Klik op Opslaan om ze live te zetten.', foto_fout: 'Deze foto kon niet worden gelezen.', foto_niet: 'Dit bestand ({pad}) kan hier niet vervangen worden; de beschrijving wel.',
-      leeg: 'Nog niets aangepast.', voor: 'Nu', na: 'Straks', terugzetten: 'Terugzetten', foto: 'Foto', foto_nieuw: 'nieuwe foto', alt_van: 'Beschrijving van {pad}', op_pagina: 'Pagina: {naam}', ook_op: 'ook op {n} andere plekken',
-      ctrl_titel: 'Controle voor het opslaan', ctrl_struct: 'De opbouw van de pagina\'s (alle elementen en hun eigenschappen) is ongewijzigd.', ctrl_tekst: 'Alleen de {n} gekozen stukken zijn anders; alle andere teksten zijn gelijk.',
-      ctrl_bestanden: '{n} bestand(en) worden aangepast: {lijst}.', zet_live: 'Zet live', terug: 'Terug', live_waarschuwing: 'Na «Zet live» staat de wijziging binnen 1 tot 3 minuten op de echte site.',
+      foto_titel: 'Foto aanpassen', foto_uitleg: 'Kies een nieuwe foto. Ze vervangt deze foto overal op je website waar ze gebruikt wordt. Ze wordt automatisch verkleind.', foto_kies: 'Nieuwe foto', alt_label: 'Beschrijving van de foto (alt-tekst)',
+      foto_terug: 'Wijziging ongedaan maken', foto_vervangen: 'Foto vervangen. Klik op «Opslaan» om verder te gaan.', foto_fout: 'Deze foto kon niet worden gelezen.', foto_niet: 'Deze foto kan hier niet vervangen worden; de beschrijving wel.',
+      leeg: 'Nog niets aangepast.', voor: 'Nu', na: 'Straks', terugzetten: 'Terugzetten', foto: 'Foto', alt_van: 'Beschrijving van een foto', foto_overal: 'Deze foto verandert overal op je website waar ze gebruikt wordt.', op_pagina: 'Pagina: {naam}', ook_aangepast: 'Ook aangepast op:',
+      ctrl_titel: 'Controleer je wijziging', zin_tekst: 'Alleen de tekst die jij koos verandert. De rest blijft zoals het is.', zin_foto: 'Alleen de foto die jij koos verandert. De rest blijft zoals het is.', zin_beide: 'Alleen wat jij koos verandert. De rest blijft zoals het is.', details: 'Details', ctrl_struct: 'De opbouw van de pagina\'s (alle elementen en hun eigenschappen) is ongewijzigd.', ctrl_tekst: 'Alleen de {n} gekozen stukken zijn anders; alle andere teksten zijn gelijk.',
+      ctrl_bestanden: '{n} bestand(en) worden aangepast: {lijst}.', zet_online: 'Zet online', terug: 'Terug', online_na: 'Na «Zet online» staat de wijziging binnen 1 tot 3 minuten op je website.',
       f_verouderd: 'Een tekst of beschrijving is intussen aangepast (of de site is nog niet bijgewerkt). Er is niets opgeslagen. Ververs de editor en probeer opnieuw.', f_niet_gevonden: 'Een aangepast stuk staat niet meer in de pagina. Er is niets opgeslagen. Ververs de editor.',
       f_algemeen: 'De controle keurde de wijziging af ({reden}). Er is niets opgeslagen.', f_ctrl: 'De controle vond een onverwacht verschil ({reden}). Er is niets opgeslagen.', niets: 'Niets om op te slaan.',
-      intussen: 'De site is intussen door iemand aangepast. Er is niets opgeslagen; de wijzigingen worden opnieuw gecontroleerd.', opgeslagen: 'Opgeslagen. Over ongeveer 1 tot 3 minuten staat het live. Tot dan blijven je aanpassingen hier zichtbaar.',
+      intussen: 'De site is intussen door iemand aangepast. Er is niets opgeslagen; de wijzigingen worden opnieuw gecontroleerd.', opgeslagen: 'Opgeslagen. Over ongeveer 1 tot 3 minuten staat het online. Tot dan blijven je aanpassingen hier zichtbaar.',
       publiceren: 'Opgeslagen, wordt gepubliceerd...', klaar: 'Klaar: de site is bijgewerkt.', klaar_kort: 'Klaar', duurt: 'Het publiceren duurt langer dan normaal. Je aanpassingen zijn opgeslagen; kijk straks opnieuw (ververs de pagina).', opgeslagen_kort: 'Opgeslagen',
       mislukt: 'Opslaan mislukt ({fout}). Je aanpassingen staan nog hier; probeer opnieuw.', geen_recht: 'Opslaan mislukt: je token heeft geen schrijfrechten (Contents: Read and write) of is verlopen.', opslaan_bezig: 'Bezig met controleren...', opslaan_bezig2: 'Bezig met opslaan...',
-      ong_niet_hier: 'De laatste wijziging komt niet uit deze editor. Ongedaan maken kan dan alleen via GitHub.', ong_vraag: 'De laatste opslag ongedaan maken?\n\n{bericht}\n\nDe site gaat terug naar hoe ze daarvoor was.', ong_verlies: 'Je hebt niet-opgeslagen aanpassingen. Die gaan verloren als je de pagina ververst. Doorgaan met ongedaan maken van de laatste opslag?',
-      ong_ok: 'Ongedaan gemaakt. Over ongeveer 1 tot 2 minuten staat de vorige versie weer live.', ong_fout: 'Ongedaan maken mislukt ({fout}).', ong_bericht: 'Laatste opslag van de editor ongedaan gemaakt', pagina_open: 'De pagina kon niet worden geopend.', gevonden: 'Geen pagina\'s gevonden in de repo',
-      commit_n: '{n} bestand', commit_m: '{n} bestanden', start_titel: 'Startpagina'
+      ong_niet_hier: 'De laatste wijziging komt niet uit deze editor. Ongedaan maken kan dan alleen via GitHub.', ong_vraag: 'De laatste opslag ongedaan maken?\n\nJe website gaat terug naar hoe ze daarvoor was.', ong_verlies: 'Je hebt niet-opgeslagen aanpassingen. Die gaan verloren als je de pagina ververst. Doorgaan met ongedaan maken van de laatste opslag?',
+      ong_ok: 'Ongedaan gemaakt. Over ongeveer 1 tot 2 minuten staat de vorige versie weer online.', ong_fout: 'Ongedaan maken mislukt ({fout}).', ong_bericht: 'Laatste opslag van de editor ongedaan gemaakt', pagina_open: 'De pagina kon niet worden geopend.', gevonden: 'Geen pagina\'s gevonden in de repo',
+      commit_n: '{n} bestand', commit_m: '{n} bestanden', start_titel: 'Startpagina', pagina_kies: 'Kies een pagina', zoek_pagina: 'Zoek een pagina', geen_pagina: 'Geen pagina gevonden.', gr_hoofd: 'Hoofdpagina\'s', gr_diensten: 'Diensten', gr_artikels: 'Artikels', gr_sectoren: 'Sectoren',
+      ov_diensten: 'Overzicht diensten', ov_artikels: 'Overzicht artikels', ov_sectoren: 'Overzicht sectoren', pag_404: 'Foutpagina', meer: 'Meer', uit_hint: 'Bewerken staat uit: je kan door de site klikken.', andere_pagina: 'Andere pagina', van_elders: 'Deze tekst is al aangepast via de pagina «{naam}». Wat je hier typt geldt alleen hier, tenzij je het vinkje aanzet.', vervangt: 'Let op: op {lijst} had je al iets anders aangepast. Dat wordt vervangen.', niet_daar: 'Niet op {lijst}: daar koos je al iets anders. Zet het vinkje uit en weer aan om dat toch te vervangen.', even_wachten: 'Even wachten: je wijziging wordt gecontroleerd of opgeslagen.', foto_bezig: 'Even wachten: je foto wordt nog verwerkt. Klik daarna op «Opslaan».', vreemd: 'Deze pagina kan je hier niet aanpassen. Kies een andere pagina bovenaan.'
     },
     fr: {
-      titel: 'Modifier {naam}', intro: 'Vous ouvrez la vraie page, vous cliquez sur un texte ou une photo, vous la modifiez et vous le voyez tout de suite.', let_op: 'Attention : « Enregistrer » met votre modification en ligne immédiatement. « Annuler le dernier enregistrement » permet de revenir en arrière.',
+      titel: 'Modifier {naam}', intro: 'Vous ouvrez la vraie page, vous cliquez sur un texte ou une photo, vous la modifiez et vous le voyez tout de suite.', let_op: 'Attention : après « Enregistrer » et « Mettre en ligne », votre modification est sur votre site. « Annuler le dernier enregistrement » permet de revenir en arrière.',
       eenmalig: 'Connexion unique avec votre jeton d\'accès GitHub. Il reste uniquement dans ce navigateur.', token_ph: 'Collez ici votre jeton d\'accès', inloggen: 'Se connecter', controleren: 'Vérification...',
       token_fout: 'Ce jeton ne fonctionne pas pour ce dépôt. Il doit avoir accès à {repo} avec Contents en « Read and write ».', geen_schrijf: 'Ce jeton ne peut rien enregistrer dans {repo}. Donnez-lui Contents : « Read and write ».',
       token_verlopen: 'Votre jeton n\'est plus valable. Collez-en un nouveau.', laden: 'Chargement...', laden_mislukt: 'Échec du chargement', laden_uitleg: 'Impossible de récupérer les pages ({fout}). Actualisez la page.',
@@ -51,25 +55,26 @@
       ongedaan: 'Annuler le dernier enregistrement', uitloggen: 'Se déconnecter', computer: 'Ordinateur', tablet: 'Tablette', telefoon: 'Téléphone', taal: 'Langue de l\'éditeur', apparaat: 'Taille de l\'écran',
       teksten: 'Textes de cette page', wat: 'Qu\'est-ce qui change ?', sluiten: 'Fermer', voorbeeld: 'Aperçu du site', niet_opgeslagen: 'Vous avez des modifications non enregistrées.',
       lijst_titel: 'Textes de cette page', lijst_uitleg: 'Choisissez un texte pour le modifier. Pratique au clavier.', filter: 'Rechercher dans les textes', geen_teksten: 'Aucun texte trouvé.',
-      tekst_titel: 'Modifier le texte', tekst_uitleg: 'Vous voyez la modification tout de suite. Elle ne sera en ligne qu\'après « Enregistrer ».', tekst_label: 'Texte', toepassen: 'Appliquer', annuleren: 'Annuler', orig_terug: 'Rétablir le texte d\'origine',
-      tekst_leeg: 'Laissez au moins une lettre. Il n\'est pas possible d\'effacer entièrement un texte ici.', zoeken: 'Recherche des autres endroits où figure ce texte...', overal: 'Ce texte figure {n} fois sur {m} pages : {lijst}.', overal_vink: 'Modifier aussi aux autres endroits (décochez pour modifier uniquement ici)',
+      tekst_titel: 'Modifier le texte', tekst_uitleg: 'Vous voyez la modification tout de suite. Elle n\'est sur votre site qu\'après « Enregistrer » puis « Mettre en ligne ».', tekst_label: 'Texte', toepassen: 'Appliquer', annuleren: 'Annuler', orig_terug: 'Rétablir le texte d\'origine',
+      tekst_leeg: 'Laissez au moins une lettre. Il n\'est pas possible d\'effacer entièrement un texte ici.', zoeken: 'Recherche des autres endroits où figure ce texte...', overal: 'Ce texte figure aussi sur :', overal_vraag: 'Modifier là aussi ?', deze_pagina: 'Cette page', toon_alle: 'et {n} autres',
       niet_titel: 'Texte non modifiable', niet_tekst: 'Ce texte est construit par le site lui-même ou fait partie d\'un élément que l\'éditeur ne modifie pas. Il ne peut pas être modifié ici.',
-      foto_titel: 'Modifier la photo', foto_uitleg: 'Choisissez une nouvelle photo. Elle remplace ce fichier ({pad}) partout sur le site où il est utilisé. Elle est réduite automatiquement.', foto_kies: 'Nouvelle photo', alt_label: 'Description de la photo (texte alternatif)',
-      foto_terug: 'Annuler la modification', foto_vervangen: 'Photo remplacée. Cliquez sur Enregistrer pour la mettre en ligne.', foto_fout: 'Cette photo n\'a pas pu être lue.', foto_niet: 'Ce fichier ({pad}) ne peut pas être remplacé ici ; la description, oui.',
-      leeg: 'Rien n\'a encore été modifié.', voor: 'Actuel', na: 'Après', terugzetten: 'Rétablir', foto: 'Photo', foto_nieuw: 'nouvelle photo', alt_van: 'Description de {pad}', op_pagina: 'Page : {naam}', ook_op: 'aussi à {n} autres endroits',
-      ctrl_titel: 'Vérification avant l\'enregistrement', ctrl_struct: 'La structure des pages (tous les éléments et leurs propriétés) est inchangée.', ctrl_tekst: 'Seuls les {n} éléments choisis sont différents ; tous les autres textes sont identiques.',
-      ctrl_bestanden: '{n} fichier(s) seront modifiés : {lijst}.', zet_live: 'Mettre en ligne', terug: 'Retour', live_waarschuwing: 'Après « Mettre en ligne », la modification apparaît sur le vrai site dans 1 à 3 minutes.',
+      foto_titel: 'Modifier la photo', foto_uitleg: 'Choisissez une nouvelle photo. Elle remplace cette photo partout sur votre site où elle est utilisée. Elle est réduite automatiquement.', foto_kies: 'Nouvelle photo', alt_label: 'Description de la photo (texte alternatif)',
+      foto_terug: 'Annuler la modification', foto_vervangen: 'Photo remplacée. Cliquez sur « Enregistrer » pour continuer.', foto_fout: 'Cette photo n\'a pas pu être lue.', foto_niet: 'Cette photo ne peut pas être remplacée ici ; la description, oui.',
+      leeg: 'Rien n\'a encore été modifié.', voor: 'Actuel', na: 'Après', terugzetten: 'Rétablir', foto: 'Photo', alt_van: 'Description d\'une photo', foto_overal: 'Cette photo change partout sur votre site où elle est utilisée.', op_pagina: 'Page : {naam}', ook_aangepast: 'Aussi modifié sur :',
+      ctrl_titel: 'Vérifiez votre modification', zin_tekst: 'Seul le texte que vous avez choisi change. Le reste ne change pas.', zin_foto: 'Seule la photo que vous avez choisie change. Le reste ne change pas.', zin_beide: 'Seul ce que vous avez choisi change. Le reste ne change pas.', details: 'Détails', ctrl_struct: 'La structure des pages (tous les éléments et leurs propriétés) est inchangée.', ctrl_tekst: 'Seuls les {n} éléments choisis sont différents ; tous les autres textes sont identiques.',
+      ctrl_bestanden: '{n} fichier(s) seront modifiés : {lijst}.', zet_online: 'Mettre en ligne', terug: 'Retour', online_na: 'Après « Mettre en ligne », la modification apparaît sur votre site dans 1 à 3 minutes.',
       f_verouderd: 'Un texte ou une description a entre-temps été modifié (ou le site n\'est pas encore à jour). Rien n\'a été enregistré. Actualisez l\'éditeur et réessayez.', f_niet_gevonden: 'Un élément modifié ne figure plus dans la page. Rien n\'a été enregistré. Actualisez l\'éditeur.',
       f_algemeen: 'La vérification a refusé la modification ({reden}). Rien n\'a été enregistré.', f_ctrl: 'La vérification a trouvé une différence inattendue ({reden}). Rien n\'a été enregistré.', niets: 'Rien à enregistrer.',
       intussen: 'Le site a entre-temps été modifié par quelqu\'un. Rien n\'a été enregistré ; les modifications sont vérifiées à nouveau.', opgeslagen: 'Enregistré. Dans environ 1 à 3 minutes, c\'est en ligne. D\'ici là, vos modifications restent visibles ici.',
       publiceren: 'Enregistré, publication en cours...', klaar: 'Terminé : le site est à jour.', klaar_kort: 'Terminé', duurt: 'La publication prend plus de temps que d\'habitude. Vos modifications sont enregistrées ; revenez plus tard (actualisez la page).', opgeslagen_kort: 'Enregistré',
       mislukt: 'Échec de l\'enregistrement ({fout}). Vos modifications sont toujours là ; réessayez.', geen_recht: 'Échec de l\'enregistrement : votre jeton n\'a pas les droits d\'écriture (Contents : Read and write) ou a expiré.', opslaan_bezig: 'Vérification en cours...', opslaan_bezig2: 'Enregistrement en cours...',
-      ong_niet_hier: 'La dernière modification ne vient pas de cet éditeur. L\'annulation n\'est alors possible que via GitHub.', ong_vraag: 'Annuler le dernier enregistrement ?\n\n{bericht}\n\nLe site reviendra à son état précédent.', ong_verlies: 'Vous avez des modifications non enregistrées. Elles seront perdues si vous actualisez la page. Annuler quand même le dernier enregistrement ?',
+      ong_niet_hier: 'La dernière modification ne vient pas de cet éditeur. L\'annulation n\'est alors possible que via GitHub.', ong_vraag: 'Annuler le dernier enregistrement ?\n\nVotre site reviendra à son état précédent.', ong_verlies: 'Vous avez des modifications non enregistrées. Elles seront perdues si vous actualisez la page. Annuler quand même le dernier enregistrement ?',
       ong_ok: 'Annulé. Dans environ 1 à 2 minutes, la version précédente est de nouveau en ligne.', ong_fout: 'Échec de l\'annulation ({fout}).', ong_bericht: 'Dernier enregistrement de l\'éditeur annulé', pagina_open: 'La page n\'a pas pu être ouverte.', gevonden: 'Aucune page trouvée dans le dépôt',
-      commit_n: '{n} fichier', commit_m: '{n} fichiers', start_titel: 'Page d\'accueil'
+      commit_n: '{n} fichier', commit_m: '{n} fichiers', start_titel: 'Page d\'accueil', pagina_kies: 'Choisissez une page', zoek_pagina: 'Rechercher une page', geen_pagina: 'Aucune page trouvée.', gr_hoofd: 'Pages principales', gr_diensten: 'Services', gr_artikels: 'Articles', gr_sectoren: 'Secteurs',
+      ov_diensten: 'Aperçu des services', ov_artikels: 'Aperçu des articles', ov_sectoren: 'Aperçu des secteurs', pag_404: 'Page d\'erreur', meer: 'Plus', uit_hint: 'La modification est désactivée : vous pouvez naviguer sur le site.', andere_pagina: 'Autre page', van_elders: 'Ce texte a déjà été modifié via la page « {naam} ». Ce que vous tapez ici vaut uniquement ici, sauf si vous cochez la case.', vervangt: 'Attention : sur {lijst}, vous aviez déjà fait une autre modification. Elle sera remplacée.', niet_daar: 'Pas sur {lijst} : vous y avez déjà choisi autre chose. Décochez puis recochez la case pour le remplacer quand même.', even_wachten: 'Un instant : votre modification est en cours de vérification ou d\'enregistrement.', foto_bezig: 'Un instant : votre photo est encore en cours de traitement. Cliquez ensuite sur « Enregistrer ».', vreemd: 'Cette page ne peut pas être modifiée ici. Choisissez une autre page en haut.'
     },
     en: {
-      titel: 'Edit {naam}', intro: 'You open the real page, click a text or photo, change it and see the result straight away.', let_op: 'Note: Save puts your change live immediately. "Undo last save" takes you back.',
+      titel: 'Edit {naam}', intro: 'You open the real page, click a text or photo, change it and see the result straight away.', let_op: 'Note: after "Save" and "Put online" your change is on your website. "Undo last save" takes you back.',
       eenmalig: 'Log in once with your GitHub access token. It stays in this browser only.', token_ph: 'Paste your access token here', inloggen: 'Log in', controleren: 'Checking...',
       token_fout: 'This token does not work for this repository. It needs access to {repo} with Contents set to "Read and write".', geen_schrijf: 'This token cannot save anything in {repo}. Give it Contents: "Read and write".',
       token_verlopen: 'Your token is no longer valid. Paste a new one.', laden: 'Loading...', laden_mislukt: 'Loading failed', laden_uitleg: 'Could not fetch the pages ({fout}). Refresh the page.',
@@ -77,22 +82,23 @@
       ongedaan: 'Undo last save', uitloggen: 'Log out', computer: 'Computer', tablet: 'Tablet', telefoon: 'Phone', taal: 'Editor language', apparaat: 'Screen size',
       teksten: 'Texts on this page', wat: 'What changes?', sluiten: 'Close', voorbeeld: 'Preview of the site', niet_opgeslagen: 'You have unsaved changes.',
       lijst_titel: 'Texts on this page', lijst_uitleg: 'Choose a text to change it. Handy with the keyboard.', filter: 'Search the texts', geen_teksten: 'No texts found.',
-      tekst_titel: 'Edit text', tekst_uitleg: 'You see the change straight away. It only goes live after "Save".', tekst_label: 'Text', toepassen: 'Apply', annuleren: 'Cancel', orig_terug: 'Restore the original text',
-      tekst_leeg: 'Keep at least one letter. A text cannot be deleted completely here.', zoeken: 'Looking for other places with this text...', overal: 'This text appears {n} times on {m} pages: {lijst}.', overal_vink: 'Also change it in those other places (untick to change only here)',
+      tekst_titel: 'Edit text', tekst_uitleg: 'You see the change straight away. It is only on your website after "Save" and "Put online".', tekst_label: 'Text', toepassen: 'Apply', annuleren: 'Cancel', orig_terug: 'Restore the original text',
+      tekst_leeg: 'Keep at least one letter. A text cannot be deleted completely here.', zoeken: 'Looking for other places with this text...', overal: 'This text also appears on:', overal_vraag: 'Change it there too?', deze_pagina: 'This page', toon_alle: 'and {n} more',
       niet_titel: 'Text cannot be edited', niet_tekst: 'This text is built by the site itself or belongs to a part the editor does not change. It cannot be edited here.',
-      foto_titel: 'Edit photo', foto_uitleg: 'Choose a new photo. It replaces this file ({pad}) everywhere on the site where it is used. It is resized automatically.', foto_kies: 'New photo', alt_label: 'Photo description (alt text)',
-      foto_terug: 'Undo this change', foto_vervangen: 'Photo replaced. Click Save to put it live.', foto_fout: 'This photo could not be read.', foto_niet: 'This file ({pad}) cannot be replaced here; its description can.',
-      leeg: 'Nothing changed yet.', voor: 'Now', na: 'After', terugzetten: 'Restore', foto: 'Photo', foto_nieuw: 'new photo', alt_van: 'Description of {pad}', op_pagina: 'Page: {naam}', ook_op: 'also in {n} other places',
-      ctrl_titel: 'Check before saving', ctrl_struct: 'The structure of the pages (all elements and their properties) is unchanged.', ctrl_tekst: 'Only the {n} chosen parts differ; all other texts are identical.',
-      ctrl_bestanden: '{n} file(s) will change: {lijst}.', zet_live: 'Go live', terug: 'Back', live_waarschuwing: 'After "Go live" the change appears on the real site within 1 to 3 minutes.',
+      foto_titel: 'Edit photo', foto_uitleg: 'Choose a new photo. It replaces this photo everywhere on your website where it is used. It is resized automatically.', foto_kies: 'New photo', alt_label: 'Photo description (alt text)',
+      foto_terug: 'Undo this change', foto_vervangen: 'Photo replaced. Click "Save" to continue.', foto_fout: 'This photo could not be read.', foto_niet: 'This photo cannot be replaced here; its description can.',
+      leeg: 'Nothing changed yet.', voor: 'Now', na: 'After', terugzetten: 'Restore', foto: 'Photo', alt_van: 'Description of a photo', foto_overal: 'This photo changes everywhere on your website where it is used.', op_pagina: 'Page: {naam}', ook_aangepast: 'Also changed on:',
+      ctrl_titel: 'Check your change', zin_tekst: 'Only the text you chose changes. Everything else stays as it is.', zin_foto: 'Only the photo you chose changes. Everything else stays as it is.', zin_beide: 'Only what you chose changes. Everything else stays as it is.', details: 'Details', ctrl_struct: 'The structure of the pages (all elements and their properties) is unchanged.', ctrl_tekst: 'Only the {n} chosen parts differ; all other texts are identical.',
+      ctrl_bestanden: '{n} file(s) will change: {lijst}.', zet_online: 'Put online', terug: 'Back', online_na: 'After "Put online" the change appears on your website within 1 to 3 minutes.',
       f_verouderd: 'A text or description has been changed in the meantime (or the site is not up to date yet). Nothing was saved. Refresh the editor and try again.', f_niet_gevonden: 'A changed part is no longer in the page. Nothing was saved. Refresh the editor.',
       f_algemeen: 'The check rejected the change ({reden}). Nothing was saved.', f_ctrl: 'The check found an unexpected difference ({reden}). Nothing was saved.', niets: 'Nothing to save.',
-      intussen: 'The site was changed by someone in the meantime. Nothing was saved; the changes are being checked again.', opgeslagen: 'Saved. It will be live in about 1 to 3 minutes. Until then your changes stay visible here.',
+      intussen: 'The site was changed by someone in the meantime. Nothing was saved; the changes are being checked again.', opgeslagen: 'Saved. It will be online in about 1 to 3 minutes. Until then your changes stay visible here.',
       publiceren: 'Saved, publishing...', klaar: 'Done: the site is up to date.', klaar_kort: 'Done', duurt: 'Publishing takes longer than usual. Your changes are saved; look again later (refresh the page).', opgeslagen_kort: 'Saved',
       mislukt: 'Saving failed ({fout}). Your changes are still here; try again.', geen_recht: 'Saving failed: your token has no write access (Contents: Read and write) or has expired.', opslaan_bezig: 'Checking...', opslaan_bezig2: 'Saving...',
-      ong_niet_hier: 'The last change did not come from this editor. Undoing it is then only possible through GitHub.', ong_vraag: 'Undo the last save?\n\n{bericht}\n\nThe site goes back to how it was before.', ong_verlies: 'You have unsaved changes. They are lost if you refresh the page. Undo the last save anyway?',
-      ong_ok: 'Undone. In about 1 to 2 minutes the previous version is live again.', ong_fout: 'Undo failed ({fout}).', ong_bericht: 'Last save from the editor undone', pagina_open: 'The page could not be opened.', gevonden: 'No pages found in the repository',
-      commit_n: '{n} file', commit_m: '{n} files', start_titel: 'Home page'
+      ong_niet_hier: 'The last change did not come from this editor. Undoing it is then only possible through GitHub.', ong_vraag: 'Undo the last save?\n\nYour website goes back to how it was before.', ong_verlies: 'You have unsaved changes. They are lost if you refresh the page. Undo the last save anyway?',
+      ong_ok: 'Undone. In about 1 to 2 minutes the previous version is online again.', ong_fout: 'Undo failed ({fout}).', ong_bericht: 'Last save from the editor undone', pagina_open: 'The page could not be opened.', gevonden: 'No pages found in the repository',
+      commit_n: '{n} file', commit_m: '{n} files', start_titel: 'Home page', pagina_kies: 'Choose a page', zoek_pagina: 'Search for a page', geen_pagina: 'No page found.', gr_hoofd: 'Main pages', gr_diensten: 'Services', gr_artikels: 'Articles', gr_sectoren: 'Sectors',
+      ov_diensten: 'Services overview', ov_artikels: 'Articles overview', ov_sectoren: 'Sectors overview', pag_404: 'Error page', meer: 'More', uit_hint: 'Editing is off: you can click through the site.', andere_pagina: 'Other page', van_elders: 'This text was already changed via the page "{naam}". What you type here applies only here, unless you tick the box.', vervangt: 'Note: on {lijst} you had already made a different change. It will be replaced.', niet_daar: 'Not on {lijst}: you already chose something else there. Untick and tick the box again to replace it anyway.', even_wachten: 'One moment: your change is being checked or saved.', foto_bezig: 'One moment: your photo is still being processed. Then click "Save".', vreemd: 'This page cannot be edited here. Choose another page at the top.'
     }
   };
   let taal = 'nl'; try { taal = localStorage.getItem(TAALKEY) || ''; } catch (e) {}
@@ -114,13 +120,13 @@
   let token = null; try { token = localStorage.getItem(TOKKEY); } catch (e) {}
   let paginas = [], bron = {}, afbeeldingen = {};      // paginas: [{pad, naam, verborgen}], bron: pad -> html in de repo (laatst gekende stand), afbeeldingen: pad -> true
   const lijstCache = {};      // pad -> K.lijst(bron[pad])
-  const edits = new Map();      // sleutel (pad|id|k) -> {pad,id,k,orig,nieuw,overal,doelen:[{pad,id,k}]}   (niet-opgeslagen tekstwijzigingen)
+  let edits = new Map(), volgnummer = 0;      // niet-opgeslagen tekstwijzigingen: gid -> {gid,pad,id,k,orig,nieuw,overal,doelen:[{pad,id,k}],uit:Set}; elke plek hoort bij hoogstens één wijziging (zie claim)
   const altEdits = new Map();      // pad|id|alt -> {pad,id,orig,nieuw,bestand}
   const beeldEdits = new Map();      // repo-pad -> {blob,url}
   let perSleutel = new Map();      // alle te tonen niet-opgeslagen teksten: pad|id|k -> nieuwe tekst
   const bewaard = new Map(), bewaardAlt = new Map(), beeldBewaard = new Map();      // opgeslagen maar nog niet gepubliceerd: ze blijven zichtbaar tot de site bijgewerkt is
-  let wachtTeller = 0, bewerken = true, huidig = STARTPAGINA, frame, doc, hl, paneel, laatsteFocus = null, knopen = [];
-  let kopStatus, opslaanKnop, bewerkKnop, pagina, bezig = false, aantalNul = false;
+  let wachtTeller = 0, bewerken = true, huidig = STARTPAGINA, frame, doc, hl, paneel, laatsteFocus = null, knopen = [], vreemd = false;      // vreemd: het kader toont een pagina die niet in de lijst staat
+  let kopStatus, opslaanKnop, bewerkKnop, paginaKnop, meerKnop, kop, bezig = false, aantalNul = false, verkleint = 0;      // verkleint: aantal foto's dat nog verwerkt wordt
 
   function gh(pad, opt) {
     opt = opt || {};
@@ -137,10 +143,11 @@
   const reden = (e) => (e && e.status ? ' [GitHub ' + e.status + ' ' + e.pad + (e.uitleg ? ': ' + e.uitleg : '') + (e.nodig ? '; ' + e.nodig : '') + ']' : '');
   const root = el('div', { id: 'zm-ed' }); document.body.appendChild(root);
   document.documentElement.lang = taal;
+  const smal = () => window.matchMedia('(max-width: 900px)').matches;
   function toast(tx, soort) {
-    const b = $('#zm-toast') || root.appendChild(el('div', { id: 'zm-toast', role: 'status', 'aria-live': 'polite' }));
+    const b = $('#zm-toast') || root.appendChild(el('div', { id: 'zm-toast', role: 'status', 'aria-live': 'polite', onclick: (ev) => { ev.currentTarget.style.display = 'none'; } }));
     b.className = soort || ''; b.textContent = tx; b.style.display = 'block';
-    clearTimeout(toast.t); if (soort !== 'vast') toast.t = setTimeout(() => { b.style.display = 'none'; }, 7000);
+    clearTimeout(toast.t); if (soort !== 'vast' || smal()) toast.t = setTimeout(() => { b.style.display = 'none'; }, 7000);      // op een smal scherm blijft niets in de weg staan; de statusregel blijft wel
   }
   function lijstVan(pad) { return lijstCache[pad] || (lijstCache[pad] = K.lijst(bron[pad])); }
 
@@ -171,13 +178,13 @@
     gh('/git/trees/' + BRANCH + '?recursive=1').then((tr) => {
       const lijst = tr.tree.filter((x) => x.type === 'blob');
       lijst.forEach((x) => { if (/\.(png|jpe?g|webp|svg|gif)$/i.test(x.path)) afbeeldingen[x.path] = true; });
-      paginas = lijst.filter((x) => /\.html$/.test(x.path) && !NIET.some((p) => x.path.indexOf(p) === 0)).map((x) => ({ pad: x.path, verborgen: x.path === '404.html' }));
+      paginas = lijst.filter((x) => /\.html$/.test(x.path) && !NIET.test(x.path)).map((x) => ({ pad: x.path, verborgen: x.path === '404.html', groep: groepVan(x.path) }));
       if (!paginas.length) throw new Error(t('gevonden'));
       let i = 0;
-      const werker = () => { if (i >= paginas.length) return Promise.resolve(); const p = paginas[i++]; return gh('/contents/' + p.pad + '?ref=' + BRANCH, { raw: true }).then((h) => { bron[p.pad] = h; const m = /<title>([\s\S]*?)<\/title>/i.exec(h); p.naam = p.pad === STARTPAGINA ? t('start_titel') : m ? K.ontcijfer(norm(m[1])).split(/\s[|—–-]\s/)[0] : p.pad; }).then(werker); };
+      const werker = () => { if (i >= paginas.length) return Promise.resolve(); const p = paginas[i++]; return gh('/contents/' + p.pad + '?ref=' + BRANCH, { raw: true }).then((h) => { bron[p.pad] = h; const m = /<title>([\s\S]*?)<\/title>/i.exec(h); p.titel = m ? K.ontcijfer(norm(m[1])).split(/\s[|—–-]\s/)[0] : ''; p.naam = naamVan(p); }).then(werker); };
       return Promise.all([werker(), werker(), werker(), werker(), werker(), werker()]);
     }).then(() => {
-      paginas.sort((a, b) => (a.pad === STARTPAGINA ? -1 : b.pad === STARTPAGINA ? 1 : a.pad < b.pad ? -1 : 1));
+      sorteer();
       bouwScherm();
     }).catch((e) => {
       if (e.status === 401) { try { localStorage.removeItem(TOKKEY); } catch (x) {} inloggen(t('token_verlopen') + reden(e)); }
@@ -185,20 +192,79 @@
     });
   }
 
+  /* ---------- paginanamen: gewone namen in groepen, zonder bestandspad ---------- */
+  function groepVan(pad) {
+    if (pad === 'diensten.html' || pad === 'koppelingen-met-pakketten.html' || /^diensten\//.test(pad)) return 'diensten';
+    if (pad === 'kennis.html' || /^(gids-|artikels?\/|blog\/)/.test(pad)) return 'artikels';
+    if (pad === 'sectoren.html' || /^(sector-|sectoren\/)/.test(pad)) return 'sectoren';
+    return 'hoofd';
+  }
+  const hoofdletter = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  function naamVan(p) {
+    if (p.pad === STARTPAGINA) return t('start_titel');
+    if (p.pad === '404.html') return t('pag_404');
+    if (OVERZICHT[p.pad]) return t(OVERZICHT[p.pad]);
+    const vol = p.titel || hoofdletter(p.pad.replace(/^.*\//, '').replace(/\.html$/, '').replace(/-/g, ' '));
+    if (p.groep === 'sectoren') { const i = vol.lastIndexOf(' voor '); return i < 0 ? vol : hoofdletter(vol.slice(i + 6)); }      // «Software op maat voor logistiek» -> «Logistiek»
+    if (p.groep === 'hoofd' && !/^case\b/i.test(vol)) return vol.split(': ')[0];
+    return vol;
+  }
+  function sorteer() {
+    const gezien = {};      // twee pagina's mogen nooit dezelfde naam krijgen
+    paginas.forEach((p) => { if (gezien[p.naam]) { if (p.titel && !gezien[p.titel]) p.naam = p.titel; let n = 2; const basis = p.naam; while (gezien[p.naam]) p.naam = basis + ' (' + n++ + ')'; } gezien[p.naam] = true; });
+    const rang = (p) => {
+      if (p.groep !== 'hoofd') return OVERZICHT[p.pad] ? 0 : 1;
+      const i = VOLGORDE.findIndex((r) => r && r.test(p.pad)); return i < 0 ? VOLGORDE.indexOf(null) : i;
+    };
+    paginas.sort((a, b) => GROEPEN.indexOf(a.groep) - GROEPEN.indexOf(b.groep) || rang(a) - rang(b) || a.naam.localeCompare(b.naam, 'nl'));
+  }
+  const vlak = (s) => norm(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();      // zoeken zonder hoofdletters en accenten
+  function paginaKiezer() {
+    const zoek = el('input', { type: 'search', id: 'zm-zoekpagina', 'aria-label': t('zoek_pagina'), placeholder: t('zoek_pagina'), autocomplete: 'off' }), vak = el('div');
+    function vul() {
+      const q = vlak(zoek.value); let n = 0; vak.innerHTML = '';
+      GROEPEN.forEach((g) => {
+        const l = paginas.filter((p) => !p.verborgen && p.groep === g && (!q || vlak(p.naam + ' ' + p.titel).indexOf(q) >= 0));
+        if (!l.length) return; n += l.length;
+        vak.appendChild(el('h3', { class: 'zm-h3', text: t('gr_' + g) }));
+        vak.appendChild(el('ul', { class: 'zm-lijst' }, l.map((p) => { const b = el('button', { 'data-pad': p.pad, text: p.naam, onclick: () => { sluitPaneel(); gaNaar(p.pad); } }); if (p.pad === huidig && !vreemd) b.setAttribute('aria-current', 'page'); return el('li', {}, [b]); })));
+      });
+      if (!n) vak.appendChild(el('p', { class: 'zm-klein', role: 'status', text: t('geen_pagina') }));
+    }
+    zoek.addEventListener('input', vul); zoek.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); const b = vak.querySelector('button'); if (b) b.click(); } }); vul();
+    const p = open(t('pagina_kies'), [zoek, vak], [el('button', { text: t('sluiten'), onclick: sluitPaneel })]); p.classList.add('zm-kies');
+    (window.matchMedia('(pointer: coarse)').matches ? p.querySelector('#zm-ph-titel') : zoek).focus();      // op een aanraakscherm niet meteen het toetsenbord openen
+  }
+  function toonPagina() {
+    const naam = vreemd ? t('andere_pagina') : pagNaam(huidig);
+    paginaKnop.querySelector('.zm-pagnaam').textContent = naam; paginaKnop.setAttribute('aria-label', t('pagina') + ': ' + naam);
+  }
+  function status(tx, melding) { kopStatus.textContent = tx; kop.classList.toggle('zm-melding', !!(melding && tx)); }      // op een smal scherm is alleen een echte melding zichtbaar
+  function zetMeer(aan) { if (!kop) return; if (aan) sluitPaneel(); kop.classList.toggle('zm-open', aan); meerKnop.setAttribute('aria-expanded', aan ? 'true' : 'false'); }
+
   function bouwScherm() {
     root.innerHTML = '';
-    pagina = el('select', { 'aria-label': t('pagina'), onchange: () => { gaNaar(pagina.value); } }, paginas.filter((p) => !p.verborgen).map((p) => el('option', { value: p.pad, text: p.naam + (p.pad.indexOf('/') > 0 ? '  (' + p.pad + ')' : '') })));
+    paginaKnop = el('button', { class: 'zm-pagkies', 'aria-haspopup': 'dialog', onclick: paginaKiezer }, [el('span', { class: 'zm-pagnaam' }), el('span', { 'aria-hidden': 'true', text: '▾' })]);
+    meerKnop = el('button', { class: 'zm-meer', 'aria-expanded': 'false', text: t('meer'), onclick: () => zetMeer(!kop.classList.contains('zm-open')) });
     bewerkKnop = el('button', { 'aria-pressed': 'true', onclick: () => { bewerken = !bewerken; zetBewerken(); } });
     opslaanKnop = el('button', { class: 'zm-primair', onclick: opslaan });
     const apparaat = el('div', { class: 'zm-app', role: 'group', 'aria-label': t('apparaat') }, [['computer', '100%'], ['tablet', '820px'], ['telefoon', '390px']].map((a, i) => el('button', { class: i ? '' : 'actief', 'aria-pressed': i ? 'false' : 'true', text: t(a[0]), onclick: (ev) => {
       frame.style.width = a[1]; [].forEach.call(ev.target.parentNode.children, (b) => { b.classList.remove('actief'); b.setAttribute('aria-pressed', 'false'); }); ev.target.classList.add('actief'); ev.target.setAttribute('aria-pressed', 'true');
     } })));
     kopStatus = el('span', { class: 'zm-status', role: 'status', 'aria-live': 'polite' });
-    root.appendChild(el('header', { class: 'zm-bar' }, [
-      el('div', { class: 'zm-r1' }, [el('strong', { text: NAAM }), pagina, bewerkKnop, el('button', { text: t('teksten'), onclick: tekstenLijst }), el('button', { id: 'zm-wat', text: t('wat'), onclick: () => overzicht(null) }), opslaanKnop]),
+    const m1 = el('div', { class: 'zm-m1' }, [bewerkKnop, el('button', { class: 'zm-teksten', text: t('teksten'), onclick: tekstenLijst }), el('button', { id: 'zm-wat', text: t('wat'), onclick: () => overzicht(null) })]);
+    const r1 = el('div', { class: 'zm-r1' }, [el('strong', { text: NAAM }), paginaKnop, m1, opslaanKnop, meerKnop]);
+    const mq = window.matchMedia('(max-width: 900px)'), volgorde = () => { r1.insertBefore(m1, mq.matches ? null : opslaanKnop); };      // de toetsvolgorde volgt wat je ziet
+    mq.addEventListener('change', volgorde); volgorde();
+    kop = el('header', { class: 'zm-bar' }, [
+      r1,
       el('div', { class: 'zm-r2' }, [apparaat, kopStatus, taalKiezer(), el('button', { text: t('ongedaan'), onclick: ongedaan }),
         el('button', { class: 'zm-uit', text: t('uitloggen'), onclick: () => { try { localStorage.removeItem(TOKKEY); } catch (e) {} location.reload(); } })])
-    ]));
+    ]);
+    // «Meer» klapt dicht na een keuze (behalve bij de schermgrootte)
+    kop.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && b !== meerKnop && !b.closest('.zm-app')) zetMeer(false); });
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && kop.classList.contains('zm-open')) { zetMeer(false); meerKnop.focus(); } });
+    root.appendChild(kop);
     frame = el('iframe', { id: 'zm-frame', title: t('voorbeeld') });
     root.appendChild(el('div', { class: 'zm-stage' }, [frame]));
     frame.addEventListener('load', frameGeladen);
@@ -206,7 +272,7 @@
     window.addEventListener('beforeunload', (e) => { if (aantal() && !aantalNul) { e.preventDefault(); e.returnValue = ''; } });
     gaNaar(STARTPAGINA);
   }
-  function gaNaar(p) { huidig = p; pagina.value = p; frame.src = BASE + p + (gaNaar.v ? '?v=' + gaNaar.v : ''); }
+  function gaNaar(p) { huidig = p; vreemd = false; toonPagina(); frame.src = BASE + p + (gaNaar.v ? '?v=' + gaNaar.v : ''); }
   function aantal() {
     let n = beeldEdits.size; edits.forEach((g) => { if (norm(g.nieuw) !== g.orig) n++; }); altEdits.forEach((a) => { if (a.nieuw !== a.orig) n++; }); return n;
   }
@@ -218,7 +284,7 @@
     bewerkKnop.textContent = bewerken ? t('bewerken_aan') : t('bewerken_uit'); bewerkKnop.className = bewerken ? 'zm-aan' : ''; bewerkKnop.setAttribute('aria-pressed', bewerken ? 'true' : 'false');
     if (doc) doc.documentElement.classList.toggle('zm-edit', bewerken);
     if (!bewerken) { sluitPaneel(); verberg(); }
-    kopStatus.textContent = bewerken ? t('hint') : '';
+    status(vreemd ? t('vreemd') : bewerken ? t('hint') : t('uit_hint'), vreemd || !bewerken);
   }
 
   /* ---------- de pagina in het kader ---------- */
@@ -227,7 +293,9 @@
   function frameGeladen() {
     try { doc = frame.contentDocument; doc.body; } catch (e) { toast(t('pagina_open'), 'fout'); return; }
     let pad = frame.contentWindow.location.pathname.slice(BASE.length) || STARTPAGINA; if (pad.slice(-1) === '/') pad += 'index.html';
-    if (paginas.some((p) => p.pad === pad)) { huidig = pad; if (pagina.querySelector('option[value="' + pad + '"]')) pagina.value = pad; }
+    vreemd = !paginas.some((p) => p.pad === pad); if (!vreemd) huidig = pad;
+    toonPagina(); doc.addEventListener('click', () => zetMeer(false), true);
+    if (vreemd) { knopen = []; hl = null; sluitPaneel(); zetBewerken(); return; }      // niet in de lijst (bv. een proefversie): niets markeren en niets aanpassen
     const st = doc.createElement('style'); st.textContent = '.zm-edit *{cursor:text !important}.zm-edit img{cursor:pointer !important}#zm-hl{position:fixed;z-index:2147483647;pointer-events:none;border:2px solid #ff3d7f;background:rgba(255,61,127,.12);border-radius:4px;display:none}';
     doc.head.appendChild(st); hl = doc.createElement('div'); hl.id = 'zm-hl'; doc.body.appendChild(hl);
     knopen = [];
@@ -242,16 +310,31 @@
     zetBewerken();
   }
   function zetKnoop(n, tx) { const v = n.nodeValue; n.nodeValue = v.slice(0, v.length - v.trimStart().length) + tx + v.slice(v.trimEnd().length); }
+  /* Een wijziging geldt voor haar eigen plek, of (met het vinkje) voor alle plekken met dezelfde tekst, behalve de plekken in «uit»: daar is later iets anders gekozen.
+     De laatste keuze op een plek wint. Voorbeeld, overzicht, controlescherm en opslaan rekenen allemaal met bereik(), zodat ze altijd hetzelfde zeggen. */
+  const sleutel = (d) => d.pad + '|' + d.id + '|' + d.k;
+  const bereik = (g) => (g.overal ? g.doelen : [{ pad: g.pad, id: g.id, k: g.k }]).filter((d) => !g.uit.has(sleutel(d)));
+  const houderVan = (sl) => Array.from(edits.values()).find((g) => bereik(g).some((d) => sleutel(d) === sl)) || null;
+  const kopie = (m) => new Map(Array.from(m, (x) => [x[0], Object.assign({}, x[1], { uit: new Set(x[1].uit) })]));
+  function claim(g) {      // de plekken van g verdwijnen uit alle andere wijzigingen; wat niets meer raakt valt weg
+    const mijn = new Set(bereik(g).map(sleutel));
+    edits.forEach((h, id) => {
+      if (h === g) return;
+      h.doelen.concat([h]).forEach((d) => { if (mijn.has(sleutel(d))) h.uit.add(sleutel(d)); });
+      if (!bereik(h).length) edits.delete(id);
+    });
+  }
   function herbouw() {
     perSleutel = new Map();
-    edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; (g.overal ? g.doelen : [{ pad: g.pad, id: g.id, k: g.k }]).forEach((d) => perSleutel.set(d.pad + '|' + d.id + '|' + d.k, g.nieuw)); });
+    edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; bereik(g).forEach((d) => perSleutel.set(sleutel(d), g.nieuw)); });
   }
+  function wachten() { if (!bezig) return false; toast(t('even_wachten')); return true; }      // tijdens controleren en opslaan niets wijzigen: anders raakt het verloren
   function pasToe() {      // toont per tekststuk: niet-opgeslagen wijziging, anders de opgeslagen (nog niet gepubliceerde) tekst, anders het origineel van de pagina
     knopen.forEach((n) => {
       const w = perSleutel.has(n.__key) ? perSleutel.get(n.__key) : bewaard.has(n.__key) ? bewaard.get(n.__key) : null;
       if (w === null) { if (n.nodeValue !== n.__raw0) n.nodeValue = n.__raw0; } else if (norm(n.nodeValue) !== norm(w)) zetKnoop(n, w);
     });
-    if (doc) [].forEach.call(doc.querySelectorAll('img[data-cms^="i"]'), (img) => {
+    if (doc && !vreemd) [].forEach.call(doc.querySelectorAll('img[data-cms^="i"]'), (img) => {
       const sl = huidig + '|' + img.__id + '|alt', a = altEdits.get(sl), w = a && a.nieuw !== a.orig ? a.nieuw : bewaardAlt.has(sl) ? bewaardAlt.get(sl) : null;
       if (w !== null) img.setAttribute('alt', w); else if (img.__alt0 !== null && img.__alt0 !== undefined) img.setAttribute('alt', img.__alt0);
     });
@@ -282,14 +365,14 @@
   function verberg() { if (hl) hl.style.display = 'none'; }
   function beweeg(e) { if (!bewerken) return; const d = doel(e.clientX, e.clientY); if (!d) { verberg(); return; } const r = d.rect; hl.style.cssText = 'display:block;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; }
   function klik(e) {
-    if (!bewerken) return; e.preventDefault(); e.stopPropagation(); if (bezig) return;
+    if (!bewerken) return; e.preventDefault(); e.stopPropagation(); if (wachten()) return;
     const d = doel(e.clientX, e.clientY); if (!d) { sluitPaneel(); return; }
     if (d.soort === 'tekst') tekstPaneel(d.node); else beeldPaneel(d.img, d.pad);
   }
 
   /* ---------- panelen ---------- */
   function sluitPaneel() {
-    if (paneel) { const f = paneel.__sluit; paneel.remove(); paneel = null; if (f) f(); if (laatsteFocus && laatsteFocus.focus) { try { laatsteFocus.focus(); } catch (e) {} } laatsteFocus = null; }
+    if (paneel) { const f = paneel.__sluit; paneel.remove(); paneel = null; if (f) f(); if (laatsteFocus && laatsteFocus.focus) { try { (laatsteFocus !== document.body && !laatsteFocus.getClientRects().length ? meerKnop : laatsteFocus).focus(); } catch (e) {} } laatsteFocus = null; }
   }
   function open(titel, inhoud, knoppen) {
     if (!paneel) laatsteFocus = document.activeElement; else { const f = paneel.__sluit; paneel.remove(); paneel = null; if (f) f(); }
@@ -300,54 +383,81 @@
   }
   function niet(titel, tx) { open(titel, [el('p', { text: tx })], [el('button', { text: t('sluiten'), onclick: sluitPaneel })]).querySelector('#zm-ph-titel').focus(); }
   function pagNaam(pad) { const p = paginas.filter((x) => x.pad === pad)[0]; return p && p.naam || pad; }
+  function plekken(doelen, zelf) {      // de namen van de andere pagina's waar dezelfde tekst staat
+    const andere = doelen.filter((d) => !(d.pad === zelf.pad && d.id === zelf.id && d.k === zelf.k));
+    return Array.from(new Set(andere.map((d) => d.pad))).map((p) => (p === zelf.pad ? t('deze_pagina') : pagNaam(p)));
+  }
+  function namenLijst(namen) {      // de eerste zes meteen, de rest openklapbaar
+    const li = (n) => el('li', { text: n }), r = [el('ul', { class: 'zm-ookop' }, namen.slice(0, 6).map(li))];
+    if (namen.length > 6) r.push(el('details', { class: 'zm-ookrest' }, [el('summary', { text: t('toon_alle', { n: namen.length - 6 }) }), el('ul', {}, namen.slice(6).map(li))]));
+    return r;
+  }
   function vindDoelen(orig) {      // alle plekken (pagina, element, stuk) in de repo waar precies deze tekst staat
     const r = [];
     paginas.forEach((p) => lijstVan(p.pad).forEach((x) => { if (x.soort === 'tekst') x.stukken.forEach((s) => { if (norm(s.tekst) === orig) r.push({ pad: p.pad, id: x.id, k: s.k }); }); }));
     return r;
   }
   function tekstPaneel(n) {
+    if (wachten()) return;
     if (!n.__id) { niet(t('niet_titel'), t('niet_tekst')); return; }
-    const sl = n.__key, zelf = { pad: huidig, id: n.__id, k: n.__k }, bestaand = edits.get(sl), orig = bestaand ? bestaand.orig : n.__bron;
-    let doelen = bestaand ? bestaand.doelen : [zelf], overalAan = bestaand ? bestaand.overal : false, toegepast = false, geannuleerd = false;
-    const voor = bestaand ? { nieuw: bestaand.nieuw, overal: bestaand.overal } : null;
+    sluitPaneel();      // eerst het vorige paneel afwerken, dan pas de stand lezen
+    const sl = n.__key, zelf = { pad: huidig, id: n.__id, k: n.__k }, houder = houderVan(sl), bestaand = houder && sleutel(houder) === sl ? houder : null;
+    const orig = houder ? houder.orig : n.__bron, vooraf = kopie(edits), gid = bestaand ? bestaand.gid : 'w' + (++volgnummer);
+    let doelen = bestaand ? bestaand.doelen : [zelf], overalAan = bestaand ? bestaand.overal : false, herkozen = false, toegepast = false, geannuleerd = false;
     const ta = el('textarea', { rows: '5', id: 'zm-ta', 'aria-describedby': 'zm-ta-hulp' }); ta.value = (perSleutel.has(sl) ? perSleutel.get(sl) : n.nodeValue).trim();
+    const begin = ta.value, aangeraakt = () => edits.has(gid) || ta.value.trim() !== begin;      // alleen openen en sluiten maakt nooit een eigen wijziging
     const hulp = el('p', { id: 'zm-ta-hulp', class: 'zm-klein', text: t('tekst_uitleg') }), melding = el('p', { class: 'zm-fout', role: 'alert' }), rij = el('div', { 'aria-live': 'polite' });
-    function zet(v) {
+    const elders = houder && !bestaand && norm(houder.nieuw) !== orig ? el('p', { class: 'zm-klein zm-let', text: t('van_elders', { naam: pagNaam(houder.pad) }) }) : null;
+    function zet(v) {      // altijd opnieuw vanaf de stand bij het openen: zo draait bv. het vinkje weer uitzetten alles netjes terug
       v = v.replace(/\s*[\r\n]+\s*/g, ' ');
-      let g = edits.get(sl); if (!g) { g = { pad: zelf.pad, id: zelf.id, k: zelf.k, orig: orig }; edits.set(sl, g); }
-      g.nieuw = v; g.doelen = doelen; g.overal = overalAan; herbouw(); pasToe(); teller();
+      const stand = kopie(vooraf);
+      let g = stand.get(gid); if (!g) { g = { gid: gid, pad: zelf.pad, id: zelf.id, k: zelf.k, orig: orig, uit: new Set() }; stand.set(gid, g); }
+      g.nieuw = v; g.doelen = doelen; g.overal = overalAan; if (herkozen) g.uit.clear();
+      edits = stand; claim(g); herbouw(); pasToe(); teller();
     }
     function check() { const leeg = !heeftLetter(ta.value); melding.textContent = leeg ? t('tekst_leeg') : ''; toepasKnop.disabled = leeg; return !leeg; }
-    const toepasKnop = el('button', { class: 'zm-primair', text: t('toepassen'), onclick: () => { if (!check()) return; toegepast = true; zet(ta.value.trim()); sluitPaneel(); } });
-    open(t('tekst_titel'), [hulp, el('label', { for: 'zm-ta', class: 'zm-klein', text: t('tekst_label') }), ta, melding, rij], [toepasKnop,
+    const toepasKnop = el('button', { class: 'zm-primair', text: t('toepassen'), onclick: () => { if (!check()) return; toegepast = true; if (aangeraakt()) zet(ta.value.trim()); sluitPaneel(); } });
+    open(t('tekst_titel'), [hulp, elders, el('label', { for: 'zm-ta', class: 'zm-klein', text: t('tekst_label') }), ta, melding, rij].filter(Boolean), [toepasKnop,
       el('button', { text: t('annuleren'), onclick: () => { geannuleerd = true; sluitPaneel(); } }),
-      el('button', { text: t('orig_terug'), onclick: () => { toegepast = true; ta.value = orig; zet(orig); sluitPaneel(); } })]);
+      el('button', { text: t('orig_terug'), onclick: () => { toegepast = true; ta.value = orig; zet(orig); sluitPaneel(); } })]).classList.add('zm-tekst');      // de knoppen blijven onderaan in beeld, ook bij een lange lijst
     // Wat je typt blijft staan, ook als je ergens anders klikt zonder op «Toepassen» te drukken. Alleen «Annuleren» of Escape draait het terug.
     const annuleer = () => { geannuleerd = true; sluitPaneel(); };
     paneel.__escape = annuleer;
     paneel.__sluit = () => {
-      if (geannuleerd) { if (voor) { const g = edits.get(sl); g.nieuw = voor.nieuw; g.overal = voor.overal; } else edits.delete(sl); herbouw(); pasToe(); teller(); }
-      else if (!toegepast && heeftLetter(ta.value)) zet(ta.value.trim());
+      if (!geannuleerd && !toegepast && heeftLetter(ta.value) && aangeraakt()) zet(ta.value.trim());
+      if (geannuleerd || (!bestaand && !overalAan && ta.value.trim() === begin)) edits = vooraf;      // niets veranderd
+      else { const g = edits.get(gid); if (g && norm(g.nieuw) === g.orig) edits.delete(gid); }      // terug naar het origineel: geen wijziging meer (elders blijft deze plek uitgesloten)
+      herbouw(); pasToe(); teller();
     };
     ta.focus(); ta.select();
+    if (smal()) { try { frame.contentWindow.scrollBy({ top: n.parentNode.getBoundingClientRect().top - 90, behavior: 'instant' }); } catch (e) {} }      // de tekst boven het paneel houden
     ta.addEventListener('input', () => { if (check()) zet(ta.value); });
     // elders in de site dezelfde tekst? (zoekt in de bron van alle pagina's)
     if (!bestaand || bestaand.doelen.length < 2) {
       rij.appendChild(el('p', { class: 'zm-klein', text: t('zoeken') }));
       setTimeout(() => {
-        const d = vindDoelen(orig); if (!d.some((x) => x.pad === zelf.pad && x.id === zelf.id && x.k === zelf.k)) d.push(zelf);
-        rij.innerHTML = ''; if (!paneel || paneel.__escape !== annuleer) return;
-        if (d.length > 1) { doelen = d; overalAan = voor ? voor.overal : true; if (norm(ta.value) !== orig) zet(ta.value); toonRij(); }
+        const d = vindDoelen(orig); if (!d.some((x) => sleutel(x) === sl)) d.push(zelf);
+        if (!paneel || paneel.__escape !== annuleer) return;
+        rij.innerHTML = '';
+        if (d.length > 1) { doelen = d; if (edits.has(gid) && heeftLetter(ta.value)) zet(ta.value); toonRij(); }      // «ook daar aanpassen» staat standaard uit
       }, 0);
     } else toonRij();
     function toonRij() {
-      const pags = Array.from(new Set(doelen.map((d) => d.pad))), namen = pags.map((p) => kort(pagNaam(p), 28));
-      const vink = el('input', { type: 'checkbox', id: 'zm-overal' }); vink.checked = overalAan;
-      vink.addEventListener('change', () => { overalAan = vink.checked; if (edits.get(sl)) zet(ta.value); });
-      rij.appendChild(el('div', { class: 'zm-veld' }, [el('span', { text: t('overal', { n: doelen.length, m: pags.length, lijst: namen.slice(0, 6).join(', ') + (namen.length > 6 ? ' +' + (namen.length - 6) : '') }) }), el('label', { for: 'zm-overal' }, [vink, ' ' + t('overal_vink')])]));
+      const vink = el('input', { type: 'checkbox', id: 'zm-overal' }), let_op = el('p', { class: 'zm-klein zm-let' }); vink.checked = overalAan;
+      function waarschuw() {      // wat gebeurt er met plekken waar al iets anders gekozen is?
+        const doelSl = new Set(doelen.map(sleutel)); let plaatsen = [], tekst = 'vervangt';
+        if (overalAan && bestaand && !herkozen && bestaand.uit.size) { plaatsen = doelen.filter((d) => bestaand.uit.has(sleutel(d))); tekst = 'niet_daar'; }
+        else if (overalAan) vooraf.forEach((h) => { if (h.gid !== gid && norm(h.nieuw) !== h.orig) plaatsen = plaatsen.concat(bereik(h).filter((d) => doelSl.has(sleutel(d)) && sleutel(d) !== sl)); });
+        const namen = Array.from(new Set(plaatsen.map((d) => (d.pad === zelf.pad ? t('deze_pagina').toLowerCase() : pagNaam(d.pad)))));      // midden in een zin: kleine letter
+        let_op.textContent = namen.length ? t(tekst, { lijst: namen.slice(0, 4).join(', ') + (namen.length > 4 ? ' +' + (namen.length - 4) : '') }) : '';
+      }
+      vink.addEventListener('change', () => { overalAan = vink.checked; herkozen = vink.checked; if (edits.has(gid) && heeftLetter(ta.value)) zet(ta.value); waarschuw(); });
+      rij.appendChild(el('div', { class: 'zm-ook' }, [el('p', { text: t('overal') })].concat(namenLijst(plekken(doelen, zelf)), [el('label', { for: 'zm-overal', class: 'zm-vink' }, [vink, ' ' + t('overal_vraag')]), let_op])));
+      waarschuw();
     }
   }
   function beeldPaneel(img, pad) {
+    if (wachten()) return;
     const sl = huidig + '|' + img.__id + '|alt', alt0 = altEdits.get(sl) ? altEdits.get(sl).orig : bewaardAlt.has(sl) ? bewaardAlt.get(sl) : img.__alt0;
     const kan = pad && /\.(png|jpe?g|webp)$/i.test(pad), inh = [];
     let bestand = null, alt = null, geannuleerd = false;
@@ -356,13 +466,14 @@
       bestand = el('input', { type: 'file', accept: 'image/*', id: 'zm-bestand' });
       bestand.addEventListener('change', () => {
         const f = bestand.files[0]; if (!f) return;
-        verkleinen(f, mime).then((blob) => {
+        verkleint++;
+        verkleinen(f, mime).finally(() => { verkleint--; }).then((blob) => {
           const v = beeldEdits.get(pad); if (v && v.url) URL.revokeObjectURL(v.url);
-          beeldEdits.set(pad, { blob: blob, url: URL.createObjectURL(blob) }); pasBeeldenToe(); teller(); toast(t('foto_vervangen'));
+          beeldEdits.set(pad, { blob: blob, url: URL.createObjectURL(blob), pagina: v ? v.pagina : huidig }); pasBeeldenToe(); teller(); toast(t('foto_vervangen'));
         }).catch(() => { toast(t('foto_fout'), 'fout'); });
       });
-      inh.push(el('p', { class: 'zm-klein', text: t('foto_uitleg', { pad }) }), el('label', { for: 'zm-bestand', class: 'zm-klein', text: t('foto_kies') }), bestand);
-    } else inh.push(el('p', { class: 'zm-klein', text: t('foto_niet', { pad: pad || img.getAttribute('src') || '' }) }));
+      inh.push(el('p', { class: 'zm-klein', text: t('foto_uitleg') }), el('label', { for: 'zm-bestand', class: 'zm-klein', text: t('foto_kies') }), bestand);
+    } else inh.push(el('p', { class: 'zm-klein', text: t('foto_niet') }));
     if (alt0 !== null && alt0 !== undefined) {
       alt = el('input', { type: 'text', id: 'zm-alt' }); const a = altEdits.get(sl); alt.value = a ? a.nieuw : alt0;
       alt.addEventListener('input', () => {
@@ -403,7 +514,7 @@
     });
   }
   function tekstenLijst() {
-    if (!doc) return;
+    if (!doc || wachten()) return;
     const filter = el('input', { type: 'text', id: 'zm-filter', 'aria-label': t('filter'), placeholder: t('filter') }), ul = el('ul', { class: 'zm-lijst' });
     function vul() {
       const q = norm(filter.value).toLowerCase(); ul.innerHTML = ''; let n = 0;
@@ -420,34 +531,49 @@
   /* ---------- «Wat verandert er?» ---------- */
   function lijstItems() {      // alles wat nu nog niet is opgeslagen, leesbaar
     const r = [];
-    edits.forEach((g, sl) => { if (norm(g.nieuw) === g.orig) return; r.push({ soort: 'tekst', sl: sl, pad: g.pad, voor: g.orig, na: g.nieuw, extra: g.overal && g.doelen.length > 1 ? g.doelen.length - 1 : 0 }); });
-    altEdits.forEach((a, sl) => { if (a.nieuw === a.orig) return; r.push({ soort: 'alt', sl: sl, pad: a.pad, voor: a.orig, na: a.nieuw, bestand: a.bestand }); });
-    beeldEdits.forEach((v, pad) => { r.push({ soort: 'foto', sl: pad, pad: pad, url: v.url }); });
+    edits.forEach((g, gid) => {
+      const b = bereik(g); if (norm(g.nieuw) === g.orig || !b.length) return;
+      const hoofd = b.find((d) => sleutel(d) === sleutel(g)) || b[0];
+      r.push({ soort: 'tekst', sl: gid, pad: hoofd.pad, voor: g.orig, na: g.nieuw, ook: plekken(b, hoofd) });
+    });
+    altEdits.forEach((a, sl) => { if (a.nieuw === a.orig) return; r.push({ soort: 'alt', sl: sl, pad: a.pad, voor: a.orig, na: a.nieuw }); });
+    beeldEdits.forEach((v, pad) => { r.push({ soort: 'foto', sl: pad, pad: v.pagina, url: v.url, oud: beeldBewaard.has(pad) ? beeldBewaard.get(pad).url : BASE + pad }); });
     return r;
   }
   function overzicht(klaar) {      // klaar: resultaat van voorbereid() als dit het controle-scherm voor opslaan is
+    if (!klaar && wachten()) return;
+    sluitPaneel();
     const items = lijstItems(), inh = [];
     if (!items.length) inh.push(el('p', { text: t('leeg') }));
+    if (klaar) {
+      const fotos = items.filter((i) => i.soort === 'foto').length;
+      inh.push(el('p', { class: 'zm-zin', text: t(!fotos ? 'zin_tekst' : fotos === 1 && items.length === 1 ? 'zin_foto' : 'zin_beide') }));
+    }
     const perPagina = {}; items.forEach((it) => { (perPagina[it.pad] = perPagina[it.pad] || []).push(it); });
+    const lbl = (k) => el('span', { class: 'zm-lbl', text: t(k) });
     Object.keys(perPagina).forEach((pad) => {
-      inh.push(el('h3', { class: 'zm-h3', text: t('op_pagina', { naam: perPagina[pad][0].soort === 'foto' ? pad : pagNaam(pad) }) }));
+      inh.push(el('h3', { class: 'zm-h3', text: t('op_pagina', { naam: pagNaam(pad) }) }));
       perPagina[pad].forEach((it) => {
         const kn = [];
-        if (it.soort === 'foto') kn.push(el('p', {}, [el('strong', { text: t('foto') + ': ' }), it.pad + ' → ' + t('foto_nieuw')]), el('img', { src: it.url, alt: '', class: 'zm-mini' }));
-        else {
-          kn.push(el('p', { class: it.extra ? 'zm-fout' : 'zm-klein', text: it.soort === 'alt' ? t('alt_van', { pad: it.bestand || '' }) : it.extra ? '⚠ ' + t('ook_op', { n: it.extra }) : '' }));
-          kn.push(el('p', { class: 'zm-voor' }, [el('span', { class: 'zm-lbl', text: t('voor') }), ' ' + it.voor]), el('p', { class: 'zm-na' }, [el('span', { class: 'zm-lbl', text: t('na') }), ' ' + it.na]));
+        if (it.soort === 'foto') {
+          kn.push(el('p', {}, [el('strong', { text: t('foto') })]), el('p', { class: 'zm-klein', text: t('foto_overal') }),
+            el('p', { class: 'zm-voor' }, [lbl('voor')]), el('img', { src: it.oud, alt: t('voor'), class: 'zm-mini' }), el('p', { class: 'zm-na' }, [lbl('na')]), el('img', { src: it.url, alt: t('na'), class: 'zm-mini' }));
+        } else {
+          if (it.soort === 'alt') kn.push(el('p', { class: 'zm-klein', text: t('alt_van') }));
+          kn.push(el('p', { class: 'zm-voor' }, [lbl('voor'), ' ' + it.voor]), el('p', { class: 'zm-na' }, [lbl('na'), ' ' + it.na]));
+          if (it.ook && it.ook.length) kn.push(el('div', { class: 'zm-ook zm-let' }, [el('p', { text: t('ook_aangepast') })].concat(namenLijst(it.ook))));
         }
         if (!klaar) kn.push(el('button', { class: 'zm-klein-knop', text: t('terugzetten'), onclick: () => { terugzetten(it); overzicht(null); } }));
         inh.push(el('div', { class: 'zm-item' }, kn));
       });
     });
     const knoppen = [];
-    if (klaar) {
-      inh.unshift(el('div', { class: 'zm-ctrl' }, [el('ul', {}, klaar.controle.map((c) => el('li', { text: '✓ ' + c }))), el('p', { class: 'zm-fout', text: t('live_waarschuwing') })]));
-      knoppen.push(el('button', { class: 'zm-primair', text: t('zet_live'), onclick: () => zetLive(klaar) }), el('button', { text: t('terug'), onclick: sluitPaneel }));
+    if (klaar) {      // de technische controle en de bestandsnamen staan achter «Details»
+      inh.push(el('p', { class: 'zm-klein', text: t('online_na') }), el('details', { class: 'zm-ctrl' }, [el('summary', { text: t('details') }), el('ul', {}, klaar.controle.map((c) => el('li', { text: '✓ ' + c })))]));
+      knoppen.push(el('button', { class: 'zm-primair', text: t('zet_online'), onclick: () => zetLive(klaar) }), el('button', { text: t('terug'), onclick: sluitPaneel }));
     } else knoppen.push(el('button', { text: t('sluiten'), onclick: sluitPaneel }));
-    open(klaar ? t('ctrl_titel') : t('wat'), inh, knoppen).querySelector('#zm-ph-titel').focus();
+    const p = open(klaar ? t('ctrl_titel') : t('wat'), inh, knoppen); if (klaar) p.classList.add('zm-controle');
+    p.querySelector('#zm-ph-titel').focus();
   }
   function terugzetten(it) {
     if (it.soort === 'tekst') edits.delete(it.sl); else if (it.soort === 'alt') altEdits.delete(it.sl); else { const v = beeldEdits.get(it.sl); if (v) URL.revokeObjectURL(v.url); beeldEdits.delete(it.sl); }
@@ -479,7 +605,7 @@
     return gh('/git/ref/heads/' + BRANCH).then((ref) => { basisSha = ref.object.sha; return gh('/git/commits/' + basisSha); }).then((c) => {
       treeSha = c.tree.sha;
       const perPad = {}, add = (pad, w) => { (perPad[pad] = perPad[pad] || []).push(w); };
-      edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; (g.overal ? g.doelen : [{ pad: g.pad, id: g.id, k: g.k }]).forEach((d) => add(d.pad, { soort: 'tekst', id: d.id, k: d.k, orig: g.orig, nieuw: g.nieuw })); });
+      edits.forEach((g) => { if (norm(g.nieuw) === g.orig) return; bereik(g).forEach((d) => add(d.pad, { soort: 'tekst', id: d.id, k: d.k, orig: g.orig, nieuw: g.nieuw })); });      // twee wijzigingen op één plek kan niet; gebeurt het toch, dan weigert K.pas
       altEdits.forEach((a) => { if (a.nieuw !== a.orig) add(a.pad, { soort: 'attr', id: a.id, naam: 'alt', orig: a.orig, nieuw: a.nieuw }); });
       const pads = Object.keys(perPad), uit = { basisSha, treeSha, bestanden: [], beelden: [], controle: [], aantalStukken: 0 };
       return Promise.all(pads.map((p) => gh('/contents/' + p + '?ref=' + basisSha, { raw: true }).then((oud) => ({ pad: p, oud: oud })))).then((geladen) => {
@@ -493,22 +619,26 @@
         beeldEdits.forEach((v, pad) => uit.beelden.push({ path: pad, blob: v.blob }));
         if (!uit.bestanden.length && !uit.beelden.length) { const e = new Error(t('niets')); e.nietGh = true; throw e; }
         if (uit.bestanden.length) { uit.controle.push(t('ctrl_struct')); uit.controle.push(t('ctrl_tekst', { n: uit.aantalStukken })); }
-        uit.controle.push(t('ctrl_bestanden', { n: uit.bestanden.length + uit.beelden.length, lijst: (() => { const l = uit.bestanden.map((b) => b.path).concat(uit.beelden.map((b) => b.path)); return l.slice(0, 6).join(', ') + (l.length > 6 ? ' +' + (l.length - 6) : ''); })() }));
+        uit.controle.push(t('ctrl_bestanden', { n: uit.bestanden.length + uit.beelden.length, lijst: (() => { const l = uit.bestanden.map((b) => b.path).concat(uit.beelden.map((b) => b.path)); return l.join(', '); })() }));
         return uit;
       });
     });
   }
   function foutMelding(e) {
     bezig = false;
-    teller(); kopStatus.textContent = '';
+    teller(); status('');
     toast(e.nietGh ? e.message : e.status === 403 || e.status === 401 ? t('geen_recht') + reden(e) : t('mislukt', { fout: e.message }) + reden(e), 'fout');
   }
+  function controleren() {
+    bezig = true; opslaanKnop.disabled = true; status(t('opslaan_bezig'), true);
+    voorbereid().then((v) => { bezig = false; teller(); status(''); overzicht(v); }).catch(foutMelding);
+  }
   function opslaan() {
-    if (!aantal()) return; opslaanKnop.disabled = true; kopStatus.textContent = t('opslaan_bezig');
-    voorbereid().then((v) => { teller(); kopStatus.textContent = ''; overzicht(v); }).catch(foutMelding);
+    if (bezig) return; if (verkleint) { toast(t('foto_bezig')); return; } sluitPaneel(); if (!aantal()) return;
+    controleren();
   }
   function zetLive(v) {
-    sluitPaneel(); bezig = true; opslaanKnop.disabled = true; kopStatus.textContent = t('opslaan_bezig2');
+    sluitPaneel(); bezig = true; opslaanKnop.disabled = true; status(t('opslaan_bezig2'), true);
     const werk = [];
     v.bestanden.forEach((b) => werk.push(gh('/git/blobs', { method: 'POST', body: { content: b.tekst, encoding: 'utf-8' } }).then((r) => ({ path: b.path, mode: '100644', type: 'blob', sha: r.sha }))));
     v.beelden.forEach((b) => werk.push(b.blob.arrayBuffer().then((buf) => gh('/git/blobs', { method: 'POST', body: { content: b64(buf), encoding: 'base64' } })).then((r) => ({ path: b.path, mode: '100644', type: 'blob', sha: r.sha }))));
@@ -517,7 +647,7 @@
       .then((cm) => gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: cm.sha, force: false } }))
       .then(() => klaarOpgeslagen(v))
       .catch((e) => {
-        if (e.status === 422) { bezig = false; toast(t('intussen'), 'fout'); kopStatus.textContent = t('opslaan_bezig'); voorbereid().then((nw) => { teller(); kopStatus.textContent = ''; overzicht(nw); }).catch(foutMelding); }
+        if (e.status === 422) { toast(t('intussen'), 'fout'); controleren(); }
         else foutMelding(e);
       });
   }
@@ -530,7 +660,7 @@
     const dezeBeelden = new Map(beeldEdits); beeldEdits.forEach((b, pad) => { beeldBewaard.set(pad, b); });
     knopen.forEach((n) => { if (bewaard.has(n.__key)) n.__bron = norm(bewaard.get(n.__key)); });
     edits.clear(); altEdits.clear(); beeldEdits.clear(); herbouw(); teller(); pasToe();
-    kopStatus.textContent = t('publiceren'); toast(t('opgeslagen'), 'vast');
+    status(t('publiceren'), true); toast(t('opgeslagen'), 'vast');
     wachtOpPublicatie(nieuweBron, dezeBeelden);
   }
   function wachtOpPublicatie(nieuweBron, beelden) {      // kijkt elke 6 s of de gepubliceerde site de opgeslagen versie bevat (max. 8 min)
@@ -538,11 +668,11 @@
     function klaar() {
       if (mijn !== wachtTeller) return;
       bewaard.clear(); bewaardAlt.clear(); beeldBewaard.forEach((b) => { URL.revokeObjectURL(b.url); }); beeldBewaard.clear();
-      gaNaar.v = Date.now(); gaNaar(huidig); toast(t('klaar')); kopStatus.textContent = t('klaar_kort');
+      gaNaar.v = Date.now(); gaNaar(huidig); toast(t('klaar')); status(t('klaar_kort'), true);
     }
     function ronde() {
       if (mijn !== wachtTeller) return;      // er is intussen opnieuw opgeslagen: die ronde neemt het over
-      if (Date.now() - begin > 480000) { toast(t('duurt'), 'fout'); kopStatus.textContent = t('opgeslagen_kort'); return; }
+      if (Date.now() - begin > 480000) { toast(t('duurt'), 'fout'); status(t('opgeslagen_kort'), true); return; }
       const url = BASE + (pad || bpad) + '?v=' + Date.now();
       const p = pad ? fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.text().then((tx) => K.haalMarkering(tx) === K.haalMarkering(nieuweBron[pad]) || tx === nieuweBron[pad]) : false))
         : bpad ? fetch(url, { cache: 'no-store' }).then((r) => (r.ok ? r.arrayBuffer().then((b) => b.byteLength === beelden.get(bpad).blob.size) : false)) : Promise.resolve(true);
@@ -551,12 +681,13 @@
     setTimeout(ronde, 6000);
   }
   function ongedaan() {
+    if (wachten()) return;
     if (aantal() && !confirm(t('ong_verlies'))) return;
     gh('/git/ref/heads/' + BRANCH).then((ref) => {
       const head = ref.object.sha;
       return gh('/git/commits/' + head).then((c) => {
         if (c.message.indexOf(PREFIX) !== 0) { toast(t('ong_niet_hier'), 'fout'); return; }
-        if (!confirm(t('ong_vraag', { bericht: c.message }))) return;
+        if (!confirm(t('ong_vraag'))) return;
         return gh('/git/commits/' + c.parents[0].sha).then((ouder) => gh('/git/commits', { method: 'POST', body: { message: t('ong_bericht'), tree: ouder.tree.sha, parents: [head] } }))
           .then((cm) => gh('/git/refs/heads/' + BRANCH, { method: 'PATCH', body: { sha: cm.sha, force: false } }))
           .then(() => { wachtTeller++; toast(t('ong_ok'), 'vast'); setTimeout(() => { location.reload(); }, 100000); });

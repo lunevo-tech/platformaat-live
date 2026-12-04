@@ -5,14 +5,16 @@ Adres: `platformaat.be/beheer`. Inloggen met hetzelfde GitHub-token als vroeger 
 ## Hoe het werkt
 - De HTML-bestanden zijn de bron. Elke bewerkbare tekst en foto heeft eenmalig een marker gekregen (`data-cms="t12"` voor tekst, `data-cms="i3"` voor een foto). De markers zijn onzichtbaar voor bezoekers.
 - Je klikt op een tekst of foto (of kiest een tekst in de lijst «Teksten op deze pagina», handig met het toetsenbord), past aan en ziet het meteen.
-- **Opslaan** doet eerst een controle: de actuele bron wordt van GitHub gehaald, de wijzigingen worden op tekstniveau doorgerekend en gecontroleerd (de opbouw van elke pagina is ongewijzigd, alleen de gekozen stukken zijn anders). Het scherm «Wat verandert er?» toont het resultaat. Pas na **Zet live** wordt er één commit gemaakt (= live binnen 1 tot 3 minuten).
+- **Opslaan** doet eerst een controle: de actuele bron wordt van GitHub gehaald, de wijzigingen worden op tekstniveau doorgerekend en gecontroleerd (de opbouw van elke pagina is ongewijzigd, alleen de gekozen stukken zijn anders). Het scherm «Controleer je wijziging» toont in gewone taal wat er verandert (Nu en Straks); de technische controle en de bestandsnamen staan achter «Details». Pas na **Zet online** wordt er één commit gemaakt (= online binnen 1 tot 3 minuten).
 - Is de site intussen door iemand anders aangepast, dan wordt er niets overschreven: je krijgt een melding of een nieuwe controle.
 - **Laatste opslag ongedaan maken** zet de site terug naar vóór de laatste opslag van de editor.
-- Een tekst die op meer plekken in de site letterlijk hetzelfde staat (bv. in het menu), kan je in één keer overal aanpassen (vinkje, standaard aan, net als in de oude editor). «Wat verandert er?» toont dan «ook op N andere plekken».
+- Een tekst die op meer plekken in de site letterlijk hetzelfde staat (bv. in het menu), kan je in één keer overal aanpassen: «Deze tekst staat ook op: … Daar ook aanpassen?» (vinkje, standaard **uit**). Het overzicht toont dan «Ook aangepast op: …».
+- De paginakeuze toont alleen echte pagina's, met gewone namen in groepen (Hoofdpagina's, Diensten, Artikels, Sectoren) en een zoekveld. Proefversies (mappen `v49/`, `v50/`, …), `venster/` en de foutpagina staan er niet in. De naam komt uit de `<title>` van de pagina.
+- Op een smal scherm (tot 900 px: gsm en tablet rechtop) staan bovenaan alleen de paginakeuze en «Opslaan»; de rest zit onder «Meer».
 
 ## Wat de editor niet doet
 - Geen blokken toevoegen, verplaatsen of verwijderen.
-- Niet bewerkbaar: titel en meta-teksten van een pagina, teksten die het script van de site zelf opbouwt (bv. de teksten in het voorbeeldvenster, de statusmelding van het formulier) en de pagina `venster/`.
+- Niet bewerkbaar: titel en meta-teksten van een pagina, teksten die het script van de site zelf opbouwt (bv. de teksten in het voorbeeldvenster, de statusmelding van het formulier), de pagina `venster/` en de proefversies in `v49/`.
 - Een tekst helemaal wissen kan niet (er moet minstens één letter blijven).
 
 ## Terugzetten
